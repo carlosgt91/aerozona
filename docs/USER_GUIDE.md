@@ -1,6 +1,6 @@
 # Guía de usuario de AeroZona / AeroZona User Guide
 
-**Version 1.0.6 · Guía de usuario / User Guide**
+**Version 1.1.0 · Guía de usuario / User Guide**
 
 AeroZona se distribuye solo como APK firmado por tak.gov, por canal oficial. Instálelo y cárguelo en el Administrador de complementos de ATAK. / AeroZona ships only as the tak.gov-signed APK through official channels; install it and load it in ATAK's Plugins manager.
 
