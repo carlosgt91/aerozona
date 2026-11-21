@@ -58,17 +58,25 @@ public final class MissionFilter {
             return Verdict.SHOW;
         if (indoor)
             return Verdict.HIDE;
-        if (category == CAT_A3 && isUrban(a))
+        // A non-EASA flight is outside the urban zone altogether (art. 40.5).
+        if (category == CAT_A3 && isUrban(a) && !nonEasa)
             return Verdict.NOT_ALLOWED;
         if (above(a.floor, heightAglM))
             return Verdict.HIDE;
         return Verdict.SHOW;
     }
 
-    /** True only for a floor stated above the ground and higher than the whole flight. */
+    /**
+     * Below this much under a floor the flight counts as reaching it. The planner keeps
+     * its height as a float in feet, so its 60 m preset reads back as 59.999998 m: a
+     * plain {@code <} hid exactly the CTRs that start at 60 m.
+     */
+    static final double MARGIN_M = 0.5d;
+
+    /** True only for a floor stated above the ground and clearly higher than the whole flight. */
     static boolean above(TfrArea.Vert floor, double heightAglM) {
         return floor != null && floor.present && floor.agl && !floor.surface
-                && !Double.isNaN(heightAglM) && heightAglM < floor.metres;
+                && !Double.isNaN(heightAglM) && heightAglM < floor.metres - MARGIN_M;
     }
 
     static boolean isUrban(Airspace a) {

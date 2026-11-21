@@ -43,6 +43,24 @@ public class MissionFilterTest {
     }
 
     @Test
+    public void plannerPresetsReadBackAsFloatStillReachTheirFloor() {
+        // PlanPane stores feet as a float: 60 m comes back as 59.999998 m.
+        final MissionFilter m = on(MissionFilter.CAT_A1);
+        for (double preset : new double[] { 30, 45, 60, 90, 120 }) {
+            final double readBack = ((float) (preset / 0.3048d)) * 0.3048d;
+            assertEquals(MissionFilter.Verdict.SHOW,
+                    m.verdict(zone("Aero", preset, "AGL"), readBack));
+        }
+    }
+
+    @Test
+    public void nonEasaA3IsNotStoppedByTheUrbanZone() {
+        final MissionFilter m = on(MissionFilter.CAT_A3);
+        m.nonEasa = true;
+        assertEquals(MissionFilter.Verdict.SHOW, m.verdict(zone("Urbano", 0, "AGL"), 30));
+    }
+
+    @Test
     public void surfaceFloorNeverHides() {
         final MissionFilter m = on(MissionFilter.CAT_A1);
         assertEquals(MissionFilter.Verdict.SHOW, m.verdict(zone("Aero", 0, "AGL"), 5));

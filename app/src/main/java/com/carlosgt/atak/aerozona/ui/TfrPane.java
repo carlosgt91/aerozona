@@ -961,7 +961,11 @@ public class TfrPane implements TfrManager.Listener {
     }
 
     private void pickMission() {
-        final MissionFilter m = manager.mission();
+        pickMission(manager.mission());
+    }
+
+    /** {@code m} carries the boxes across the "What it does" page and back. */
+    private void pickMission(final MissionFilter m) {
         final String[] labels = {
                 Lang.t("Activado", "On"),
                 Lang.t("Vuelo en interior (oculta todas las zonas)",
@@ -989,10 +993,21 @@ public class TfrPane implements TfrManager.Listener {
                         new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dlg, int w) {
+                                m.on = checked[0];
+                                m.indoor = checked[1];
+                                m.nonEasa = checked[2];
+                                m.infraOwner = checked[3];
+                                m.buildingPermission = checked[4];
                                 fromTop(new AlertDialog.Builder(mapView.getContext())
                                         .setTitle(Lang.t("Filtro por misión", "Mission filter"))
                                         .setMessage(help)
-                                        .setPositiveButton(Lang.t("Aceptar", "OK"), null)
+                                        .setPositiveButton(Lang.t("Volver", "Back"),
+                                                new DialogInterface.OnClickListener() {
+                                                    @Override
+                                                    public void onClick(DialogInterface h, int x) {
+                                                        pickMission(m);
+                                                    }
+                                                })
                                         .show());
                             }
                         })
