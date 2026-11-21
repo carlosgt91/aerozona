@@ -230,12 +230,21 @@ public final class AirspaceFeatures {
      */
     public static List<TfrOverlay.Drawn> drawn(Airspace a, boolean solid,
             boolean extrudeClasses, boolean withLabel) {
+        return drawn(a, solid, extrudeClasses, withLabel, false);
+    }
+
+    /**
+     * The same; {@code notAllowed} draws a UAS zone in the prohibited red whatever ENAIRE
+     * calls it, because the mission filter found this flight may not enter it.
+     */
+    public static List<TfrOverlay.Drawn> drawn(Airspace a, boolean solid,
+            boolean extrudeClasses, boolean withLabel, boolean notAllowed) {
         final List<TfrOverlay.Drawn> out = new ArrayList<>();
         final String setKey = a.setKey();
         if (setKey.isEmpty())
             return out;
         final String setName = Airspace.setName(setKey);
-        final int color = color(a);
+        final int color = notAllowed ? UAS_PROHIBITED : color(a);
         final int alpha = fillAlpha(a);
         final String name = featureName(a);
         final AttributeSet attrs = attributes(a);
@@ -309,6 +318,9 @@ public final class AirspaceFeatures {
             lbl.isLabel = true;
             out.add(lbl);
         }
+        if (notAllowed)
+            for (TfrOverlay.Drawn d : out)
+                d.variant = 1;
         return out;
     }
 

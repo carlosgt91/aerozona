@@ -89,6 +89,8 @@ Zonas geográficas de UAS publicadas oficialmente por ENAIRE conforme al Real De
 
 Los límites verticales se indican en metros AGL (sobre el terreno) o AMSL (sobre el nivel del mar) según los publica oficialmente ENAIRE. Se descargan por bloques de 0,25° y se conservan 7 días en el dispositivo.
 
+**Filtro por misión.** En la capa *Zonas UAS*, *Filtro por misión* y *Categoría del dron* (A1: < 250 g, C0, C1; A2: C2; A3: C3/C4 hasta 25 kg; específica). La altura es la del planificador (§11). Oculta solo lo que no puede aplicar: vuelo en interior, o zonas cuyo suelo sobre el terreno (AGL) queda por encima de la altura planificada; un suelo sobre el nivel del mar (AMSL) nunca la oculta. A3 en zona urbana sale en rojo (no se permite). Las casillas *no EASA*, *titular de la infraestructura* y *permiso del titular del edificio* nunca ocultan nada: cambian la lista *Para esta misión* de la ficha de cada zona (RD 517/2024, arts. 39–43).
+
 ---
 
 ### 5. NOTAM UAS
@@ -273,6 +275,8 @@ Spanish UAS geographic zones published by ENAIRE pursuant to Royal Decree 517/20
 - **Green:** Free of specific UAS restrictions.
 
 Vertical limits are stated in metres AGL (above ground level) or AMSL (above mean sea level) as published by ENAIRE. Cached on device for 7 days.
+
+**Mission filter.** In the *UAS zones* layer, *Mission filter* and *Drone category* (A1: < 250 g, C0, C1; A2: C2; A3: C3/C4 up to 25 kg; specific). The height is the planner's (§11). It hides only what cannot apply: an indoor flight, or zones whose floor above the ground (AGL) is higher than the planned height; a floor above sea level (AMSL) never hides a zone. A3 in an urban zone shows red (not allowed). The *non-EASA*, *infrastructure owner* and *building owner's permission* boxes never hide anything: they change each zone's *For this mission* checklist (RD 517/2024, arts. 39–43).
 
 ---
 

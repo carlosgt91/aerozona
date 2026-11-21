@@ -130,6 +130,11 @@ public class TfrOverlay {
         public final double extrude;
         /** True for the point that carries the area's text, which has its own zoom gate. */
         public boolean isLabel;
+        /**
+         * Anything that changes the drawing but not the geometry, so the rewrite
+         * fingerprint sees it: the mission filter turning a zone red is one.
+         */
+        public int variant;
 
         public Drawn(String notamId, String setKey, String setName, String name,
                 Geometry geometry, Style style, AttributeSet attrs,
@@ -593,6 +598,7 @@ public class TfrOverlay {
             h = h * 31 + Double.doubleToLongBits(d.extrude);
             h = h * 31 + (d.altitudeMode == null ? 0 : d.altitudeMode.ordinal());
             h = h * 31 + (d.isLabel ? 1 : 0);
+            h = h * 31 + d.variant;
         }
         return h;
     }

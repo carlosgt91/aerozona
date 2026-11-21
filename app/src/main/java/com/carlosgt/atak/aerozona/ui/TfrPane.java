@@ -20,6 +20,7 @@ import android.widget.TextView;
 import com.atak.plugins.impl.PluginLayoutInflater;
 import com.atakmap.android.maps.MapView;
 import com.carlosgt.atak.aerozona.Lang;
+import com.carlosgt.atak.aerozona.MissionFilter;
 import com.carlosgt.atak.aerozona.Airspace;
 import com.carlosgt.atak.aerozona.AirspaceFeatures;
 import com.carlosgt.atak.aerozona.UasfmFeatures;
@@ -883,6 +884,23 @@ public class TfrPane implements TfrManager.Listener {
      * them apart would buy nothing and give the operator two numbers to keep in step.
      */
     private void fillAirspaceControls(LinearLayout body, final boolean specialUse) {
+        if (!specialUse) {
+            addValueButton(body, Lang.t("Filtro por misión", "Mission filter"), missionSummary(),
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            pickMission();
+                        }
+                    });
+            if (manager.mission().on)
+                addValueButton(body, Lang.t("Categoría del dron", "Drone category"),
+                        MissionFilter.categoryName(manager.mission().category), new Runnable() {
+                            @Override
+                            public void run() {
+                                pickMissionCategory();
+                            }
+                        });
+        }
         addValueButton(body, specialUse ? Lang.t("Tipos", "Kinds") : Lang.t("Clases", "Classes"),
                 airspaceKindsSummary(specialUse), new Runnable() {
                     @Override
@@ -929,6 +947,102 @@ public class TfrPane implements TfrManager.Listener {
         if (on == 0)
             return Lang.t("ninguna", "none");
         return on + Lang.t(" de ", " of ") + counts.size();
+    }
+
+    /** "A2 (C2), 60 m" or "Off"; the height is the planner's. */
+    private String missionSummary() {
+        final MissionFilter m = manager.mission();
+        if (!m.on)
+            return Lang.t("Desactivado", "Off");
+        if (m.indoor)
+            return Lang.t("vuelo en interior", "indoor flight");
+        return MissionFilter.categoryName(m.category) + ", "
+                + com.carlosgt.atak.aerozona.plan.PlanUnits.height(manager.missionHeightM());
+    }
+
+    private void pickMission() {
+        final MissionFilter m = manager.mission();
+        final String[] labels = {
+                Lang.t("Activado", "On"),
+                Lang.t("Vuelo en interior (oculta todas las zonas)",
+                        "Indoor flight (hides every zone)"),
+                Lang.t("Operación no EASA", "Non-EASA operation"),
+                Lang.t("Soy el titular de la infraestructura", "I own the infrastructure"),
+                Lang.t("Con permiso del titular del edificio", "With the building owner's permission"),
+        };
+        final boolean[] checked = { m.on, m.indoor, m.nonEasa, m.infraOwner,
+                m.buildingPermission };
+        // No setMessage here: a message hides the list of boxes in an AlertDialog.
+        final String help = Lang.t("Oculta solo las zonas que no pueden aplicar: interior, o "
+                        + "suelo sobre el terreno por encima de la altura del planificador ("
+                        + com.carlosgt.atak.aerozona.plan.PlanUnits.height(manager.missionHeightM())
+                        + "). A3 en zona urbana sale en rojo. Las casillas de contexto solo "
+                        + "cambian la lista de comprobación de cada zona.",
+                        "Hides only the zones that cannot apply: indoors, or a floor above the "
+                        + "ground higher than the planner's height ("
+                        + com.carlosgt.atak.aerozona.plan.PlanUnits.height(manager.missionHeightM())
+                        + "). A3 in an urban zone shows red. The context boxes only change "
+                        + "each zone's checklist.");
+        final AlertDialog d = new AlertDialog.Builder(mapView.getContext())
+                .setTitle(Lang.t("Filtro por misión", "Mission filter"))
+                .setNeutralButton(Lang.t("Qué hace", "What it does"),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dlg, int w) {
+                                fromTop(new AlertDialog.Builder(mapView.getContext())
+                                        .setTitle(Lang.t("Filtro por misión", "Mission filter"))
+                                        .setMessage(help)
+                                        .setPositiveButton(Lang.t("Aceptar", "OK"), null)
+                                        .show());
+                            }
+                        })
+                .setMultiChoiceItems(labels, checked,
+                        new DialogInterface.OnMultiChoiceClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dlg, int which, boolean on) {
+                                checked[which] = on;
+                            }
+                        })
+                .setNegativeButton(Lang.t("Cancelar", "Cancel"), null)
+                .setPositiveButton(Lang.t("Listo", "Done"), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dlg, int w) {
+                        m.on = checked[0];
+                        m.indoor = checked[1];
+                        m.nonEasa = checked[2];
+                        m.infraOwner = checked[3];
+                        m.buildingPermission = checked[4];
+                        manager.setMission(m);
+                        render();
+                    }
+                })
+                .show();
+        fromTop(d);
+    }
+
+    private void pickMissionCategory() {
+        final MissionFilter m = manager.mission();
+        final String[] labels = {
+                Lang.t("A1: menos de 250 g, C0 o C1", "A1: under 250 g, C0 or C1"),
+                Lang.t("A2: C2", "A2: C2"),
+                Lang.t("A3: C3 o C4, hasta 25 kg", "A3: C3 or C4, up to 25 kg"),
+                Lang.t("Específica: más de 25 kg o fuera de la abierta",
+                        "Specific: over 25 kg or outside the open category"),
+        };
+        final AlertDialog d = new AlertDialog.Builder(mapView.getContext())
+                .setTitle(Lang.t("Categoría del dron", "Drone category"))
+                .setSingleChoiceItems(labels, m.category, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dlg, int which) {
+                        m.category = which;
+                        manager.setMission(m);
+                        dlg.dismiss();
+                        render();
+                    }
+                })
+                .setNegativeButton(Lang.t("Cancelar", "Cancel"), null)
+                .show();
+        fromTop(d);
     }
 
     private void pickAirspaceKinds(final boolean specialUse) {
@@ -1906,6 +2020,14 @@ public class TfrPane implements TfrManager.Listener {
             b.append(a.siteUrl).append('\n');
         if (!a.message.isEmpty())
             b.append('\n').append(a.message).append('\n');
+        final MissionFilter m = manager.mission();
+        final List<String> todo = m.checklist(a, manager.missionHeightM());
+        if (!todo.isEmpty()) {
+            b.append('\n').append(Lang.t("Para esta misión", "For this mission")).append(" (")
+                    .append(missionSummary()).append("):\n");
+            for (String t : todo)
+                b.append("•  ").append(t).append('\n');
+        }
         b.append('\n').append(Lang.t(
                 "Fuente: ENAIRE, titular de los derechos de propiedad intelectual e industrial"
                         + " de estos datos. Información de consulta: no sustituye a la oficial"

@@ -70,6 +70,15 @@ public class TfrManager {
     static final String PREF_AIRSPACE_CYCLE = "airspaceCycle";
     static final String PREF_AIRSPACE_LABELS = "airspaceLabels";
     static final String PREF_AIRSPACE_3D = "airspace3d";
+    static final String PREF_MISSION_ON = "mission.on";
+    static final String PREF_MISSION_CATEGORY = "mission.category";
+    static final String PREF_MISSION_INDOOR = "mission.indoor";
+    static final String PREF_MISSION_NON_EASA = "mission.nonEasa";
+    static final String PREF_MISSION_INFRA_OWNER = "mission.infraOwner";
+    static final String PREF_MISSION_BUILDING = "mission.building";
+    /** The planner's height above the ground, in feet (PlanPane owns it). */
+    static final String PREF_PLAN_AGL_FT = "uasflightplan.flightAglFt";
+    private static final double DEFAULT_PLAN_AGL_FT = 60d / 0.3048d;
     static final String PREF_OBSTACLE_CYCLE = "obstacleCycle";
     static final String PREF_OBSTACLE_GROUPS_OFF = "obstacleGroupsOff";
     static final String PREF_OBSTACLE_FLOOR_FT = "obstacleFloorFt";
@@ -259,6 +268,9 @@ public class TfrManager {
      * and it starts on. Special use always stands up either way.
      */
     private volatile boolean airspace3d;
+    /** The mission filter for the UAS zones; replaced whole, never changed in place. */
+    private volatile MissionFilter mission = new MissionFilter();
+    private SharedPreferences.OnSharedPreferenceChangeListener planHeightListener;
     /** True while the view is too wide for height to read. */
     private volatile boolean volumesGated;
     /** The FAA obstacle file, for the tiles the view needs. */
@@ -335,6 +347,23 @@ public class TfrManager {
         airspaceCycle = p.getString(PREF_AIRSPACE_CYCLE, "");
         airspaceLabels = p.getBoolean(PREF_AIRSPACE_LABELS, false);
         airspace3d = p.getBoolean(PREF_AIRSPACE_3D, true);
+        final MissionFilter m = new MissionFilter();
+        m.on = p.getBoolean(PREF_MISSION_ON, false);
+        m.category = p.getInt(PREF_MISSION_CATEGORY, MissionFilter.CAT_A1);
+        m.indoor = p.getBoolean(PREF_MISSION_INDOOR, false);
+        m.nonEasa = p.getBoolean(PREF_MISSION_NON_EASA, false);
+        m.infraOwner = p.getBoolean(PREF_MISSION_INFRA_OWNER, false);
+        m.buildingPermission = p.getBoolean(PREF_MISSION_BUILDING, false);
+        mission = m;
+        // The height is the planner's: a change there redraws the zones it hides.
+        planHeightListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+            @Override
+            public void onSharedPreferenceChanged(SharedPreferences sp, String key) {
+                if (PREF_PLAN_AGL_FT.equals(key) && mission.on)
+                    redrawAirspace();
+            }
+        };
+        atakPrefs().registerOnSharedPreferenceChangeListener(planHeightListener);
         obstacleCycle = p.getString(PREF_OBSTACLE_CYCLE, "");
         uasfmCycle = p.getString(PREF_UASFM_CYCLE, "");
         // Five miles. The cells are half a nautical mile across, so any wider and
@@ -456,6 +485,8 @@ public class TfrManager {
         main.removeCallbacks(tick);
         main.removeCallbacks(settled);
         mapView.removeOnMapMovedListener(moved);
+        if (planHeightListener != null)
+            atakPrefs().unregisterOnSharedPreferenceChangeListener(planHeightListener);
         // Each reinstall otherwise pins this generation's threads through its own static
         // pools, and ATAK runs out of memory after enough reloads.
         worker.shutdownNow();
@@ -741,6 +772,38 @@ public class TfrManager {
     }
 
     /** Changing this changes which features exist, so the store is rewritten. */
+    public MissionFilter mission() {
+        return mission.copy();
+    }
+
+    /** Planned height above the ground, in metres, as the planner holds it. */
+    public double missionHeightM() {
+        return atakPrefs().getFloat(PREF_PLAN_AGL_FT, (float) DEFAULT_PLAN_AGL_FT) * 0.3048d;
+    }
+
+    public void setMission(MissionFilter m) {
+        mission = m.copy();
+        prefs().edit().putBoolean(PREF_MISSION_ON, m.on)
+                .putInt(PREF_MISSION_CATEGORY, m.category)
+                .putBoolean(PREF_MISSION_INDOOR, m.indoor)
+                .putBoolean(PREF_MISSION_NON_EASA, m.nonEasa)
+                .putBoolean(PREF_MISSION_INFRA_OWNER, m.infraOwner)
+                .putBoolean(PREF_MISSION_BUILDING, m.buildingPermission)
+                .apply();
+        redrawAirspace();
+    }
+
+    private void redrawAirspace() {
+        worker.execute(new Runnable() {
+            @Override
+            public void run() {
+                rewriteOverlay();
+                post();
+            }
+        });
+        changed();
+    }
+
     public void setAirspace3dOn(boolean value) {
         if (airspace3d == value)
             return;
@@ -1517,9 +1580,19 @@ public class TfrManager {
         final boolean solid = !volumesGated;
         final boolean in3d = airspace3d;
         final List<Airspace> shelves = airspaces; // one snapshot: the field is volatile
-        final java.util.Set<Airspace> labelled = AirspaceFeatures.labelled(shelves);
+        // The mission filter leaves out the zones the planned flight cannot touch and draws
+        // the ones it may not enter as prohibited. Unlike the layer and class switches it
+        // does not write and hide: a zone it leaves out is simply not drawn this pass.
+        final MissionFilter m = mission;
+        final double heightM = m.on ? missionHeightM() : Double.NaN;
+        final List<Airspace> kept = new ArrayList<>(shelves.size());
         for (Airspace a : shelves)
-            drawn.addAll(AirspaceFeatures.drawn(a, solid, in3d, labelled.contains(a)));
+            if (m.verdict(a, heightM) != MissionFilter.Verdict.HIDE)
+                kept.add(a);
+        final java.util.Set<Airspace> labelled = AirspaceFeatures.labelled(kept);
+        for (Airspace a : kept)
+            drawn.addAll(AirspaceFeatures.drawn(a, solid, in3d, labelled.contains(a),
+                    m.verdict(a, heightM) == MissionFilter.Verdict.NOT_ALLOWED));
         if (pills == null)
             pills = new ObstaclePills();
         for (Obstacle o : obstacles)
