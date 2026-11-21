@@ -79,17 +79,21 @@ de 0,25° y se conservan 7 días en el dispositivo.
 #tak-slide[
 = Filtro por misión
 
-En la capa *Zonas UAS*, *Filtro por misión* y *Categoría del dron* (A1, A2, A3 o
-específica). La altura es la del planificador.
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/filtro.jpg", width: 100%)
+][
+  En la capa *Zonas UAS*, *Filtro por misión* y *Categoría del dron* (A1, A2, A3
+  o específica). La altura es la del planificador.
 
-- Oculta solo lo que no puede aplicar: vuelo en interior, o zonas con el suelo
-  sobre el terreno (AGL) por encima de la altura planificada.
-- Un suelo sobre el nivel del mar (AMSL) nunca oculta la zona.
-- A3 en zona urbana sale en rojo: no se permite.
-- No EASA, titular de la infraestructura y permiso del edificio solo cambian la
-  lista *Para esta misión* de la ficha de cada zona.
+  - Oculta solo lo que no puede aplicar: vuelo en interior, o zonas con el suelo
+    sobre el terreno (AGL) por encima de la altura planificada.
+  - Un suelo sobre el nivel del mar (AMSL) nunca oculta la zona.
+  - A3 en zona urbana sale en rojo (salvo operación no EASA).
+  - No EASA, titular de la infraestructura y permiso del edificio cambian la
+    lista *Para esta misión* de la ficha de cada zona.
 
-Referencia, no sustituye a drones.enaire.es: el piloto es responsable del vuelo.
+  Referencia: no sustituye a drones.enaire.es.
+]
 ]
 
 #tak-slide[
@@ -370,18 +374,21 @@ sea level) as published by ENAIRE. Cached on device for 7 days.
 #tak-slide[
 = Mission filter
 
-In the *UAS zones* layer, *Mission filter* and *Drone category* (A1, A2, A3 or
-specific). The height is the planner's.
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/filtro.jpg", width: 100%)
+][
+  In the *UAS zones* layer, *Mission filter* and *Drone category* (A1, A2, A3 or
+  specific). The height is the planner's.
 
-- Hides only what cannot apply: an indoor flight, or zones whose floor above the
-  ground (AGL) is higher than the planned height.
-- A floor above sea level (AMSL) never hides a zone.
-- A3 in an urban zone shows red: it is not allowed.
-- Non-EASA, infrastructure owner and building permission only change each zone's
-  *For this mission* checklist.
+  - Hides only what cannot apply: an indoor flight, or zones whose floor above
+    the ground (AGL) is higher than the planned height.
+  - A floor above sea level (AMSL) never hides a zone.
+  - A3 in an urban zone shows red (unless the operation is non-EASA).
+  - Non-EASA, infrastructure owner and building permission change each zone's
+    *For this mission* checklist.
 
-For reference only, it does not replace drones.enaire.es: the pilot is
-responsible for the flight.
+  For reference only: it does not replace drones.enaire.es.
+]
 ]
 
 #tak-slide[
