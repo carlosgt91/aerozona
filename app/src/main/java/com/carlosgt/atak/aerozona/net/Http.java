@@ -13,17 +13,12 @@ import javax.net.ssl.HttpsURLConnection;
 /**
  * Small HTTPS GET client: bounded time, bounded response size, HTTPS only.
  *
- * <p>Comms' helper, with the callback form dropped. A sync sweep is the wrong place for
- * callbacks: a first sync is the list plus one detail per TFR, over a hundred requests that
- * must run in order on one worker so the plugin never has a hundred sockets open on a phone.
- * {@link com.carlosgt.atak.aerozona.TfrManager} owns that worker and calls this from it.
- *
  * <p>Anonymous classes rather than lambdas anywhere this grows: the SDK documents lambdas
  * breaking under release proguard, and this ships in release builds.
  */
 public final class Http {
 
-    private static final String TAG = "TfrHttp";
+    private static final String TAG = "AeroZonaHttp";
 
     private static final int CONNECT_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 20_000;
@@ -155,7 +150,7 @@ public final class Http {
         if (e instanceof java.net.SocketTimeoutException)
             return "timed out";
         if (e instanceof java.net.UnknownHostException)
-            return "no route to tfr.faa.gov";
+            return "host no alcanzable";
         if (e instanceof javax.net.ssl.SSLException)
             return "TLS failed";
         final String message = e.getMessage();

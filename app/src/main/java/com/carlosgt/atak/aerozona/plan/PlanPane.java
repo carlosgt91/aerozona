@@ -21,7 +21,6 @@ import com.atak.plugins.impl.PluginLayoutInflater;
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.maps.Marker;
 import com.carlosgt.atak.aerozona.Lang;
-import com.carlosgt.atak.aerozona.Obstacle;
 import com.carlosgt.atak.aerozona.plugin.R;
 import com.carlosgt.atak.aerozona.terrain.Extent;
 import com.carlosgt.atak.aerozona.terrain.TerrainGrid;
@@ -43,7 +42,7 @@ import java.util.Locale;
  * field that went away with the view.
  */
 public final class PlanPane implements IslandOverlay.Listener,
-        LaunchPoint.Callback, ObstacleManager.Listener, AreaPicker.Callback {
+        LaunchPoint.Callback, AreaPicker.Callback {
 
     /** One statute mile. */
     static final double DEFAULT_RADIUS_M = 1609.344d;
@@ -72,21 +71,11 @@ public final class PlanPane implements IslandOverlay.Listener,
     private final Context host;
     private final MapView mapView;
     private final IslandOverlay overlay;
-    private final ObstacleManager obstacles;
     private final LaunchPoint launch;
     private final AreaPicker areaPicker;
     /** The ring the pilot drew, or null: then the plan covers the circle. */
     private Area drawnArea;
     private final SharedPreferences prefs;
-    private final ObstacleAdapter adapter;
-    private final TextView listHeading;
-    private final Fold obstaclesFold;
-    private final Fold tallerFold;
-    private final Fold typesFold;
-    private final LinearLayout tallerTiles;
-    private final LinearLayout typeTiles;
-    private final View detailsPage;
-    private Obstacle showing;
 
     private final TextView status;
     private final ListView list;
@@ -156,13 +145,12 @@ public final class PlanPane implements IslandOverlay.Listener,
     }
 
     public PlanPane(View root, Context pluginContext, MapView mapView,
-            IslandOverlay overlay, ObstacleManager obstacles) {
+            IslandOverlay overlay) {
         this.root = root;
         this.pluginContext = pluginContext;
         this.host = mapView.getContext();
         this.mapView = mapView;
         this.overlay = overlay;
-        this.obstacles = obstacles;
         this.launch = new LaunchPoint(mapView, pluginContext, this);
         this.areaPicker = new AreaPicker(mapView, this);
         this.prefs = PreferenceManager.getDefaultSharedPreferences(host);
@@ -173,16 +161,7 @@ public final class PlanPane implements IslandOverlay.Listener,
         final View header = PluginLayoutInflater.inflate(pluginContext,
                 R.layout.plan_controls_header, null);
         list.addHeaderView(header, null, false);
-        adapter = new ObstacleAdapter();
-        list.setAdapter(adapter);
-        list.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-                final int i = position - list.getHeaderViewsCount();
-                if (i >= 0 && i < adapter.getCount())
-                    obstacles.panTo(adapter.getItem(i));
-            }
-        });
+        list.setAdapter(new android.widget.ArrayAdapter<String>(pluginContext, 0));
         final android.widget.Button backToAirAware = header.findViewById(R.id.btn_airaware);
         if (backToAirAware != null)
             backToAirAware.setOnClickListener(new View.OnClickListener() {
@@ -197,18 +176,17 @@ public final class PlanPane implements IslandOverlay.Listener,
             notam.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    notifyFlightService();
+                    showOperationSummary();
                 }
             });
-        final android.widget.Button laanc = header.findViewById(R.id.btn_laanc);
-        if (laanc != null)
-            laanc.setOnClickListener(new View.OnClickListener() {
+        final android.widget.Button official = header.findViewById(R.id.btn_official);
+        if (official != null)
+            official.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    askLaanc();
+                    openSpanishUasPortals();
                 }
             });
-        listHeading = header.findViewById(R.id.list_heading);
 
         btnIslands = header.findViewById(R.id.btn_islands);
         btnLaunch = header.findViewById(R.id.btn_launch);
@@ -261,57 +239,6 @@ public final class PlanPane implements IslandOverlay.Listener,
                 showSettings(false);
             }
         });
-        detailsPage = root.findViewById(R.id.details_page);
-        root.findViewById(R.id.btn_details_back).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showMain();
-            }
-        });
-        root.findViewById(R.id.btn_details_zoom).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (showing != null)
-                    obstacles.panTo(showing);
-            }
-        });
-
-        obstaclesFold = new Fold(settings, R.id.fold_obstacles_head, R.id.fold_obstacles_chev,
-                R.id.fold_obstacles_body, PREF_FOLD + "obstacles", false);
-        obstaclesFold.head.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                obstacles.setEnabled(!obstacles.isEnabled());
-            }
-        });
-        tallerFold = new Fold(settings, R.id.fold_taller_head, R.id.fold_taller_chev,
-                R.id.fold_taller_body, PREF_FOLD + "taller");
-        typesFold = new Fold(settings, R.id.fold_types_head, R.id.fold_types_chev,
-                R.id.fold_types_body, PREF_FOLD + "types");
-        // AeroZona: the obstacles came from the FAA Digital Obstacle File, which does not
-        // cover Spain (DofSource returns nothing), so their three settings rows are hidden
-        // rather than offering a switch that never shows anything.
-        for (int id : new int[] { R.id.fold_obstacles_row, R.id.fold_obstacles_body,
-                R.id.fold_taller_row, R.id.fold_taller_body, R.id.fold_types_row,
-                R.id.fold_types_body }) {
-            final View v = settings.findViewById(id);
-            if (v != null)
-                v.setVisibility(View.GONE);
-        }
-        tallerTiles = settings.findViewById(R.id.taller_tiles);
-        typeTiles = settings.findViewById(R.id.type_tiles);
-        settings.findViewById(R.id.btn_types_all_on).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                obstacles.setAllGroups(true);
-            }
-        });
-        settings.findViewById(R.id.btn_types_all_off).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                obstacles.setAllGroups(false);
-            }
-        });
         flightFold = new Fold(settings, R.id.fold_flight_head, R.id.fold_flight_chev,
                 R.id.fold_flight_body, PREF_FOLD + "flight");
         flightTiles = settings.findViewById(R.id.flight_tiles);
@@ -338,11 +265,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         buildKey();
 
         overlay.setListener(this);
-        obstacles.setListener(this);
-        // The plan comes back as it was left: the area ATAK brought back as one of
-        // the pilot's drawings, the launch point the plugin saved, and the terrain
-        // and obstacles recomputed from them (the terrain is on the phone; the
-        // obstacles come from the phone's copy when the FAA cannot be reached).
         drawnArea = areaPicker.adoptExisting();
         final GeoPoint savedLaunch = launch.saved();
         if (savedLaunch != null) {
@@ -353,110 +275,8 @@ public final class PlanPane implements IslandOverlay.Listener,
         }
     }
 
-    /** One row per obstacle, nearest first: the kind and height, then what else is known. */
-    private final class ObstacleAdapter extends ArrayAdapter<Obstacle> {
-        ObstacleAdapter() {
-            super(host, 0, new ArrayList<Obstacle>());
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            final View row = convertView != null ? convertView
-                    : PluginLayoutInflater.inflate(pluginContext, R.layout.plan_obstacle_row, null);
-            final Obstacle o = getItem(position);
-            final double ceilingFt = obstacles.getCeilingMslFt();
-            final boolean above = !Double.isNaN(ceilingFt) && o.aboveCeiling(ceilingFt);
-            row.findViewById(R.id.bar).setBackgroundColor(
-                    above ? ObstacleOverlay.ABOVE_ARGB : ObstacleOverlay.BELOW_ARGB);
-            ((TextView) row.findViewById(R.id.kind)).setText(String.format(Locale.US,
-                    "%s, %s AGL", o.kind(), PlanUnits.height(PlanUnits.feetToMeters(o.aglFt))));
-            final StringBuilder d = new StringBuilder();
-            if (!Double.isNaN(o.amslFt))
-                d.append(pluginContext.getString(R.string.top_at,
-                        PlanUnits.altitudeMsl(PlanUnits.feetToMeters(o.amslFt))));
-            if (above)
-                d.append(d.length() > 0 ? ", " : "")
-                        .append(pluginContext.getString(R.string.row_above_ceiling));
-            d.append(d.length() > 0 ? ", " : "").append(o.lightingWords());
-            d.append(", ").append(pluginContext.getString(
-                    o.isVerified() ? R.string.row_verified : R.string.row_unverified));
-            if (!o.city.isEmpty())
-                d.append(", ").append(o.city);
-            ((TextView) row.findViewById(R.id.detail)).setText(d.toString());
-            ((TextView) row.findViewById(R.id.distance)).setText(
-                    o.distanceAndPoint(PlanUnits.distance(o.distanceM)));
-            // A row holding a Button swallows the list's own item click, so the row
-            // and the button each get their own: the row goes there, Details opens it.
-            row.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    obstacles.panTo(o);
-                }
-            });
-            row.findViewById(R.id.btn_row_details).setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    showDetails(o);
-                }
-            });
-            return row;
-        }
-    }
-
-    /**
-     * One obstacle's page: the one way in, from the list's Details button and from a
-     * tap on the map alike. Every field in words, nothing a pilot has to decode.
-     */
-    public void showDetails(Obstacle o) {
-        if (o == null)
-            return;
-        showing = o;
-        ((TextView) root.findViewById(R.id.details_title)).setText(String.format(Locale.US,
-                "%s, %s AGL", o.kind(), PlanUnits.height(PlanUnits.feetToMeters(o.aglFt))));
-        ((TextView) root.findViewById(R.id.details_subtitle)).setText(
-                pluginContext.getString(R.string.details_source));
-        final StringBuilder sb = new StringBuilder();
-        sb.append(pluginContext.getString(R.string.d_height,
-                PlanUnits.height(PlanUnits.feetToMeters(o.aglFt)))).append('\n');
-        if (!Double.isNaN(o.amslFt))
-            sb.append(pluginContext.getString(R.string.d_top,
-                    PlanUnits.altitudeMsl(PlanUnits.feetToMeters(o.amslFt)))).append('\n');
-        final Double cft = ceilingFt();
-        if (cft == null || Double.isNaN(o.amslFt)) {
-            sb.append(pluginContext.getString(R.string.d_no_ceiling)).append('\n');
-        } else {
-            final double gapM = PlanUnits.feetToMeters(Math.abs(cft - o.amslFt));
-            sb.append(pluginContext.getString(
-                    o.aboveCeiling(cft) ? R.string.d_above : R.string.d_under,
-                    PlanUnits.altitudeMsl(PlanUnits.feetToMeters(cft)), PlanUnits.height(gapM)))
-                    .append('\n');
-        }
-        sb.append('\n');
-        sb.append(pluginContext.getString(R.string.d_lighting, o.lightingWords())).append('\n');
-        sb.append(pluginContext.getString(R.string.d_verified, pluginContext.getString(
-                o.isVerified() ? R.string.yes : R.string.no))).append('\n');
-        if (o.quantity > 1)
-            sb.append(pluginContext.getString(R.string.d_quantity, o.quantity)).append('\n');
-        if (!o.city.isEmpty())
-            sb.append(pluginContext.getString(R.string.d_city,
-                    o.city + (o.state.isEmpty() ? "" : ", " + o.state))).append('\n');
-        sb.append(pluginContext.getString(obstacles.measuringFromSelf()
-                ? R.string.d_distance_you : R.string.d_distance, PlanUnits.distance(o.distanceM)))
-                .append('\n');
-        if (!Double.isNaN(o.bearingDeg))
-            sb.append(pluginContext.getString(R.string.d_bearing, o.compassPoint(),
-                    Math.round(o.bearingDeg))).append('\n');
-        if (!o.oas.isEmpty())
-            sb.append(pluginContext.getString(R.string.d_faa, o.oas)).append('\n');
-        ((TextView) root.findViewById(R.id.details_fields)).setText(sb.toString().trim());
-        settingsPage.setVisibility(View.GONE);
-        list.setVisibility(View.GONE);
-        detailsPage.setVisibility(View.VISIBLE);
-    }
-
     /** The main screen back: list visible, every other page gone. */
     private void showMain() {
-        detailsPage.setVisibility(View.GONE);
         settingsPage.setVisibility(View.GONE);
         list.setVisibility(View.VISIBLE);
     }
@@ -513,6 +333,7 @@ public final class PlanPane implements IslandOverlay.Listener,
         final Button draw = tile(pluginContext.getString(R.string.draw_area), dp);
         final Button clearArea = tile(pluginContext.getString(R.string.clear_area), dp);
         final Button clear = tile(pluginContext.getString(R.string.clear_launch), dp);
+        final Button fence = tile(pluginContext.getString(R.string.plan_fence), dp);
         if (afterDraw) {
             final TextView note = new TextView(host);
             note.setText(pluginContext.getString(R.string.area_drawn_now_launch));
@@ -525,6 +346,7 @@ public final class PlanPane implements IslandOverlay.Listener,
         box.addView(tap);
         if (!afterDraw) {
             box.addView(draw);
+            box.addView(fence);
             box.addView(clearArea);
             box.addView(clear);
         }
@@ -536,6 +358,10 @@ public final class PlanPane implements IslandOverlay.Listener,
         if (launch.getPoint() == null) {
             clear.setEnabled(false);
             clear.setAlpha(0.5f);
+        }
+        if (extent() == null) {
+            fence.setEnabled(false);
+            fence.setAlpha(0.5f);
         }
         if (drawnArea == null) {
             clearArea.setEnabled(false);
@@ -585,9 +411,15 @@ public final class PlanPane implements IslandOverlay.Listener,
                 working = false;
                 lastFail = null;
                 overlay.clear();
-                obstacles.clear();
                 areaPicker.start();
                 syncAll();
+            }
+        });
+        fence.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+                fenceDialog();
             }
         });
         clearArea.setOnClickListener(new View.OnClickListener() {
@@ -610,6 +442,34 @@ public final class PlanPane implements IslandOverlay.Listener,
         dlg.show();
     }
 
+    /** A stay-in geofence on the plan's area. It only warns: ATAK does the watching. */
+    private void fenceDialog() {
+        final Extent e = extent();
+        if (e == null)
+            return;
+        final java.util.List<double[]> ring = e.ring != null ? e.ring.points()
+                : com.carlosgt.atak.aerozona.ZoneRing.circle(e.center.getLatitude(),
+                        e.center.getLongitude(), e.radiusM);
+        new AlertDialog.Builder(host)
+                .setTitle(pluginContext.getString(R.string.plan_fence))
+                .setMessage(pluginContext.getString(R.string.plan_fence_help))
+                .setPositiveButton(pluginContext.getString(R.string.ok),
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int which) {
+                                if (!com.carlosgt.atak.aerozona.ZoneFence.create(mapView,
+                                        pluginContext.getString(R.string.plan_fence_name),
+                                        ring, true, null))
+                                    new AlertDialog.Builder(host).setMessage(pluginContext
+                                            .getString(R.string.plan_fence_failed))
+                                            .setPositiveButton(pluginContext.getString(
+                                                    R.string.ok), null).show();
+                            }
+                        })
+                .setNegativeButton(pluginContext.getString(R.string.cancel), null)
+                .show();
+    }
+
     /** The ground the plan covers: the drawn ring when there is one, else the circle. */
     private Extent extent() {
         if (drawnArea != null)
@@ -629,7 +489,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         working = true;
         lastFail = null;
         overlay.computeFor(p, e);
-        obstacles.load(p, e);
         syncAll();
     }
 
@@ -693,7 +552,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         lastFail = null;
         working = false;
         overlay.clear();
-        obstacles.clear();
     }
 
     /* ----- the ceiling ----- */
@@ -751,16 +609,14 @@ public final class PlanPane implements IslandOverlay.Listener,
     }
 
     /**
-     * Hands the ceiling to the overlay and the obstacles, and redraws the pane.
-     * The islands are painted against the workable ground; the obstacles against
-     * the ceiling itself, since the aircraft can be anywhere under it.
+     * Hands the ceiling to the overlay and redraws the pane.
+     * The islands are painted against the workable ground.
      */
     private void applyCeiling() {
         final Double ft = ceilingFt();
         final Double work = workableFt();
         if (ft != null && work != null) {
             overlay.setCeiling(PlanUnits.feetToMeters(work));
-            obstacles.setCeiling(ft);
         }
         syncAll();
     }
@@ -949,82 +805,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         }
     }
 
-    /* ----- the obstacle filters ----- */
-
-    /** The height floor presets, the chosen one in green. */
-    private void buildTallerTiles() {
-        tallerTiles.removeAllViews();
-        final double current = obstacles.minAglFt();
-        final float dp = pluginContext.getResources().getDisplayMetrics().density;
-        for (final double ft : ObstacleManager.MIN_AGL_PRESETS_FT) {
-            final Button b = new Button(pluginContext, null, 0, R.style.TakwerxButton);
-            b.setText(ft <= 0d ? pluginContext.getString(R.string.taller_any)
-                    : PlanUnits.height(PlanUnits.feetToMeters(ft)));
-            b.setTextColor(Math.abs(ft - current) < 0.5d
-                    ? pluginContext.getResources().getColor(R.color.state_on)
-                    : 0xFFFFFFFF);
-            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            lp.rightMargin = (int) (4 * dp);
-            b.setLayoutParams(lp);
-            b.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    obstacles.setMinAglFt(ft);
-                }
-            });
-            tallerTiles.addView(b);
-        }
-    }
-
-    /**
-     * One tile per kind, two across: the name and the count the FAA sent on one
-     * line, ON or OFF in its color on the next.
-     */
-    private void buildTypeTiles() {
-        typeTiles.removeAllViews();
-        final float dp = pluginContext.getResources().getDisplayMetrics().density;
-        LinearLayout row = null;
-        for (int i = 0; i < Obstacle.GROUPS.length; i++) {
-            final String g = Obstacle.GROUPS[i];
-            if (i % 2 == 0) {
-                row = new LinearLayout(host);
-                row.setOrientation(LinearLayout.HORIZONTAL);
-                final LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT);
-                rl.topMargin = (int) (4 * dp);
-                typeTiles.addView(row, rl);
-            }
-            final boolean on = obstacles.isGroupOn(g);
-            final int n = obstacles.countInGroup(g);
-            final Button b = new Button(pluginContext, null, 0, R.style.TakwerxButton);
-            b.setSingleLine(false);
-            b.setMaxLines(2);
-            b.setText(Obstacle.groupName(g) + (n > 0 ? " (" + n + ")" : "")
-                    + "\n" + (on ? Lang.t("SÍ", "ON") : Lang.t("NO", "OFF")));
-            b.setTextColor(pluginContext.getResources().getColor(
-                    on ? R.color.state_on : R.color.state_off));
-            final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            lp.rightMargin = (int) (4 * dp);
-            b.setLayoutParams(lp);
-            b.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    obstacles.setGroupOn(g, !obstacles.isGroupOn(g));
-                }
-            });
-            row.addView(b);
-        }
-        // An odd last row gets a spacer so its one tile is not full width.
-        if (row != null && row.getChildCount() == 1) {
-            final View spacer = new View(host);
-            row.addView(spacer, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        }
-    }
-
     /* ----- the map key ----- */
 
     /** Built from the overlay's own colors, so the key cannot drift from the map. */
@@ -1033,8 +813,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         keyRow(IslandOverlay.ISLAND_ARGB, R.string.key_island);
         keyRow(IslandOverlay.WATER_ARGB, R.string.key_water);
         keyRow(IslandOverlay.EDGE_ARGB, R.string.key_edge);
-        keyRow(ObstacleOverlay.ABOVE_ARGB, R.string.key_obstacle_above);
-        keyRow(ObstacleOverlay.BELOW_ARGB, R.string.key_obstacle_below);
     }
 
     private void keyRow(int argb, int textId) {
@@ -1097,13 +875,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         applyCeiling();
     }
 
-    /* ----- ObstacleManager.Listener ----- */
-
-    @Override
-    public void onObstaclesChanged() {
-        syncAll();
-    }
-
     @Override
     public void onPainted(TerrainGrid grid, double ceilingMslM, int islandCells) {
         working = false;
@@ -1145,36 +916,8 @@ public final class PlanPane implements IslandOverlay.Listener,
                 ? pluginContext.getString(noGround)
                 : pluginContext.getString(R.string.ground_here, PlanUnits.altitudeMsl(g)));
 
-
         syncIslandsSwitch();
         btnLaunch.setText(launch.isPicking() ? R.string.cancel : R.string.launch_point);
-
-        // The list and its heading: the obstacles the manager holds, nearest first.
-        adapter.clear();
-        adapter.addAll(obstacles.getObstacles());
-        adapter.notifyDataSetChanged();
-        if (adapter.getCount() > 0) {
-            listHeading.setText(pluginContext.getString(obstacles.measuringFromSelf()
-                    ? R.string.heading_obstacles_from_you
-                    : R.string.heading_obstacles_from_launch, adapter.getCount()));
-            listHeading.setVisibility(View.VISIBLE);
-        } else {
-            listHeading.setVisibility(View.GONE);
-        }
-        final String thing = pluginContext.getString(R.string.app_obstacles);
-        final boolean on = obstacles.isEnabled();
-        obstaclesFold.head.setText(thing + (on ? Lang.t(" SÍ", " ON") : Lang.t(" NO", " OFF")));
-        obstaclesFold.head.setTextColor(pluginContext.getResources().getColor(
-                on ? R.color.state_on : R.color.state_off));
-        final double floor = obstacles.minAglFt();
-        tallerFold.label(pluginContext.getString(R.string.taller_than),
-                floor <= 0d ? pluginContext.getString(R.string.taller_any)
-                        : PlanUnits.height(PlanUnits.feetToMeters(floor)));
-        typesFold.label(pluginContext.getString(R.string.types),
-                pluginContext.getString(R.string.types_value, obstacles.groupsOn(),
-                        Obstacle.GROUPS.length));
-        buildTallerTiles();
-        buildTypeTiles();
 
         flightFold.label(pluginContext.getString(R.string.height_above_terrain),
                 PlanUnits.height(PlanUnits.feetToMeters(flightAglFt())));
@@ -1256,9 +999,6 @@ public final class PlanPane implements IslandOverlay.Listener,
                     Math.max(1d, 100d * grid.unknownCells / Math.max(1, grid.circleCells))));
         if (!overlay.isVisible())
             sb.append('\n').append(pluginContext.getString(R.string.status_map_off));
-        final String ob = obstacles.statusLine(launch.getPoint() != null);
-        if (ob != null)
-            sb.append('\n').append(ob);
         return sb.toString();
     }
 
@@ -1276,7 +1016,6 @@ public final class PlanPane implements IslandOverlay.Listener,
 
     /** The settings page in place of the list, or the list back. */
     private void showSettings(boolean open) {
-        detailsPage.setVisibility(View.GONE);
         settingsPage.setVisibility(open ? View.VISIBLE : View.GONE);
         list.setVisibility(open ? View.GONE : View.VISIBLE);
     }
@@ -1303,10 +1042,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         public void run() {
             if (!shown)
                 return;
-            if (!obstacles.getObstacles().isEmpty()) {
-                obstacles.resort();
-                syncAll();
-            }
             root.postDelayed(this, RESORT_MS);
         }
     };
@@ -1326,7 +1061,7 @@ public final class PlanPane implements IslandOverlay.Listener,
      * Reading a position and a ceiling off a scrap of paper while holding a phone is how
      * numbers get said wrong. It authorizes nothing and the text says so.
      */
-    private void notifyFlightService() {
+    private void showOperationSummary() {
         final StringBuilder b = new StringBuilder();
         final GeoPoint p = launch.getPoint();
         b.append(Lang.t("Operación UAS\n\n", "UAS operation\n\n"));
@@ -1386,14 +1121,14 @@ public final class PlanPane implements IslandOverlay.Listener,
                 .show();
     }
 
-    private void askLaanc() {
+    private void openSpanishUasPortals() {
         final String[] labels = {
-                pluginContext.getString(R.string.laanc_uss),
-                pluginContext.getString(R.string.laanc_other_uss),
-                pluginContext.getString(R.string.laanc_dronezone) };
+                pluginContext.getString(R.string.official_drones),
+                pluginContext.getString(R.string.official_planea),
+                pluginContext.getString(R.string.official_aesa) };
         final String[] urls = { ENAIRE_DRONES, ENAIRE_PLANEA, AESA_DRONES };
         new android.app.AlertDialog.Builder(host)
-                .setTitle(pluginContext.getString(R.string.laanc_title))
+                .setTitle(pluginContext.getString(R.string.official_title))
                 .setItems(labels, new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface d, int which) {
@@ -1408,12 +1143,12 @@ public final class PlanPane implements IslandOverlay.Listener,
             final android.content.Intent view = new android.content.Intent(
                     android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
             final android.content.Intent chooser = android.content.Intent.createChooser(
-                    view, pluginContext.getString(R.string.laanc_title));
+                    view, pluginContext.getString(R.string.official_title));
             chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             host.startActivity(chooser);
         } catch (RuntimeException e) {
             android.widget.Toast.makeText(host,
-                    pluginContext.getString(R.string.laanc_no_browser),
+                    pluginContext.getString(R.string.official_no_browser),
                     android.widget.Toast.LENGTH_SHORT).show();
         }
     }
@@ -1458,7 +1193,6 @@ public final class PlanPane implements IslandOverlay.Listener,
         areaPicker.dispose();
         launch.dispose();
         overlay.setListener(null);
-        obstacles.setListener(null);
     }
 
     public View getRoot() {

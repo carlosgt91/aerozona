@@ -20,12 +20,6 @@ import java.util.Locale;
  * {@link Span#METRIC}, {@code "2"} is {@link Span#NM}. Zero is English, not metric;
  * assuming the obvious ordering gets it exactly backwards.
  *
- * <p>Altitudes follow ATAK's own altitude unit preference through
- * {@link UnitPreferences#getAltitudeUnits()}, feet or meters. The reference is
- * always MSL and is always written out beside the number, whatever ATAK's altitude
- * display preference says: a pilot reading an HAE number as MSL is off by the geoid
- * height, about 100 ft in California, and the aircraft does not know the difference.
- *
  * <p>Read on each call rather than cached: either preference can change in ATAK's
  * settings while the pane is open.
  */

@@ -189,24 +189,24 @@ public final class EnaireAirspaceFeed {
         // keyed by layer and id it would draw twice, so the id is the OBJECTID alone.
         a.id = "eas:" + (layer == 22 ? "s" : "") + text(at, "OBJECTID");
         a.ident = text(at, "IDENT_TXT");
-        a.name = text(at, "NAME_TXT");
+        a.name = Html.name(text(at, "NAME_TXT"));
         a.typeCode = text(at, "TYPE_CODE");
         a.classCode = text(at, "CLASS");
         a.activity = text(at, "TYPE_CODE_ACTIVITY");
         if (layer == 22) {
             a.typeCode = "SPORT";
             a.ident = text(at, "IDENT_TXT_ACTIVITY");
-            a.name = text(at, "OPERATOR_ACTIVITY");
+            a.name = Html.name(text(at, "OPERATOR_ACTIVITY"));
         }
         a.service = text(at, "TYPE_CODE_SERVICE");
         a.frequency = frequency(text(at, "FREQTRANS_VAL"), text(at, "FREQ_UOM"));
-        a.workHours = join(text(at, "WORKHR_CODE"), text(at, "WORKHRRMK_TXT"));
+        a.workHours = join(text(at, "WORKHR_CODE"), Html.toText(text(at, "WORKHRRMK_TXT")));
         a.message = Html.toText(text(at, "REMARKS_TXT"));
         a.floorText = text(at, "NIVEL_INF");
         a.ceilingText = text(at, "NIVEL_SUP");
         level(a.floor, a.floorText);
         level(a.ceiling, a.ceilingText);
-        AirspaceFeed.readRings(a.parts, rings);
+        ArcGisRings.read(a.parts, rings);
         return a;
     }
 
@@ -260,7 +260,7 @@ public final class EnaireAirspaceFeed {
             Pattern.CASE_INSENSITIVE);
 
     /** NIVEL_INF / NIVEL_SUP: "SFC", "3500ft AMSL", "1000ft AGL ; 1650 ft AMSL", "FL100". */
-    static void level(TfrArea.Vert v, String s) {
+    static void level(ZoneArea.Vert v, String s) {
         final String t = s == null ? "" : s.trim();
         if (t.isEmpty() || t.toUpperCase(Locale.US).startsWith("UNL"))
             return;

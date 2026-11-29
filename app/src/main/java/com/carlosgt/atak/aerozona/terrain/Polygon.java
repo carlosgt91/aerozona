@@ -36,6 +36,14 @@ public final class Polygon {
         maxLat = t1;
     }
 
+    /** The vertices as {lat, lon}. */
+    public java.util.List<double[]> points() {
+        final java.util.List<double[]> out = new java.util.ArrayList<>(lon.length);
+        for (int i = 0; i < lon.length; i++)
+            out.add(new double[] { lat[i], lon[i] });
+        return out;
+    }
+
     public int size() {
         return lon.length;
     }

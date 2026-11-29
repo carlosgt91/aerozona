@@ -34,11 +34,6 @@ public final class MetarFeatures {
     public static final int LIFR = 0xFFD500F9;
     public static final int UNKNOWN = 0xFF9E9E9E;
 
-    /**
-     * The coarsest map resolution the chips draw at. Stations are dense -- seventy across
-     * California and Nevada -- so they are a close-in thing, unlike a restriction which
-     * matters from a long way out.
-     */
     private static final double MAX_RES = 400d;
 
     private MetarFeatures() {
@@ -59,8 +54,8 @@ public final class MetarFeatures {
         }
     }
 
-    public static List<TfrOverlay.Drawn> drawn(List<Metar> stations) {
-        final List<TfrOverlay.Drawn> out = new ArrayList<>();
+    public static List<ZoneOverlay.Drawn> drawn(List<Metar> stations) {
+        final List<ZoneOverlay.Drawn> out = new ArrayList<>();
         for (Metar m : stations) {
             final int c = color(m.category);
             final AttributeSet a = new AttributeSet();
@@ -73,7 +68,7 @@ public final class MetarFeatures {
             a.setAttribute("raw", m.raw);
             // The category's own color behind the text: the colored chip every aviation
             // tool shows, without needing an icon per category.
-            final TfrOverlay.Drawn d = new TfrOverlay.Drawn(m.icao, SET_KEY, setName(),
+            final ZoneOverlay.Drawn d = new ZoneOverlay.Drawn(m.icao, SET_KEY, setName(),
                     m.icao + "  " + m.categoryLabel(), new Point(m.lon, m.lat),
                     new LabelPointStyle(m.icao + "  " + m.categoryLabel(), 0xFF000000,
                             c, LabelPointStyle.ScrollMode.OFF, 0f, 0, 0, 0f, false, MAX_RES),

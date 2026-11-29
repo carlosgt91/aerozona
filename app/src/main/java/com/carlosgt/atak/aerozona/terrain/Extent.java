@@ -4,15 +4,8 @@ import com.atakmap.coremap.maps.coords.GeoBounds;
 import com.atakmap.coremap.maps.coords.GeoCalculations;
 import com.atakmap.coremap.maps.coords.GeoPoint;
 
-/**
- * The ground the plan covers: a circle around the launch point, or the ring the
- * pilot drew with ATAK's shape tool. Everything downstream (terrain sample,
- * obstacle fetch, the paint) asks this for its box and whether a point is in it,
- * and never knows which kind it is.
- */
 public final class Extent {
 
-    /** The north-up box around it: what gets sampled and what the FAA is asked for. */
     public final GeoBounds bounds;
     /** The circle's center, or the box's center for a ring. */
     public final GeoPoint center;

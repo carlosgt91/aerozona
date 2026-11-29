@@ -33,4 +33,21 @@ public final class Html {
         s = s.replaceAll(" *\\n *", "\n").replaceAll("\\n{3,}", "\n\n");
         return s.trim();
     }
+
+    /**
+     * A name, which ENAIRE sometimes writes with HTML after it ("Hospital
+     * &lt;br&gt;&lt;b&gt;Datos NO AIP.&lt;/b&gt;Fuente…"): the first line only, as text.
+     */
+    public static String name(String html) {
+        final String t = toText(html);
+        final int nl = t.indexOf('\n');
+        return nl < 0 ? t : t.substring(0, nl).trim();
+    }
+
+    /** Whatever followed the first line of a name, or empty. */
+    public static String nameRest(String html) {
+        final String t = toText(html);
+        final int nl = t.indexOf('\n');
+        return nl < 0 ? "" : t.substring(nl + 1).trim();
+    }
 }

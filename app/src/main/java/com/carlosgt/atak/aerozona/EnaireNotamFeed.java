@@ -139,7 +139,7 @@ public final class EnaireNotamFeed {
         a.source = Airspace.SOURCE_ENAIRE_NOTAM;
         a.id = "notam:" + text(at, "OBJECTID");
         a.ident = text(at, "notamId");
-        a.name = text(at, "areaSactaName");
+        a.name = Html.name(text(at, "areaSactaName"));
         a.uasType = text(at, "qcode");
         a.validFromMs = number(at, "itemB");
         a.validToMs = number(at, "itemC");
@@ -148,7 +148,7 @@ public final class EnaireNotamFeed {
         a.localType = text(at, "itemA");
         limit(a.floor, text(at, "itemF"));
         limit(a.ceiling, text(at, "itemG"));
-        AirspaceFeed.readRings(a.parts, rings);
+        ArcGisRings.read(a.parts, rings);
         return a;
     }
 
@@ -158,7 +158,7 @@ public final class EnaireNotamFeed {
             Pattern.CASE_INSENSITIVE);
 
     /** NOTAM items F/G: SFC, GND, 00120M AGL, 05000FT AMSL, FL100, UNL. */
-    static void limit(TfrArea.Vert v, String s) {
+    static void limit(ZoneArea.Vert v, String s) {
         final String t = s == null ? "" : s.trim().toUpperCase(Locale.US);
         if (t.isEmpty() || "UNL".equals(t))
             return;

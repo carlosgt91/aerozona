@@ -32,26 +32,9 @@ import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * The TFR areas on the map: one feature store, one layer, one row in Overlay Manager.
- *
- * <p>A feature layer and never {@code DrawingShape}, because a TFR is <b>somebody else's
- * GIS data</b> (operator, 2026-09-23). A map item is a thing the operator owns: a radial
- * with color, rename, delete and send-to, a row in the object list, and ATAK saves it as
- * one of their own drawings and restores it at the next start. None of that is right for
- * a restriction published by the FAA -- you should not be able to recolor an airspace
- * closure, and last week's TFR coming back as a drawing is the Atmosphere storm-cone bug
- * with worse consequences.
- *
- * <p><b>One feature set per TFR type</b>, so Overlay Manager lists Hazards, Security and
- * the rest as separate switches, and so the pane's type filter is set visibility rather
- * than deletion. Switching a type off hides it and keeps it: it has to come back after a
- * restart with no network (CLAUDE.md, "Downloaded data survives a restart with no
- * network"), and TFRs are named in that rule.
- */
-public class TfrOverlay {
+public class ZoneOverlay {
 
-    private static final String TAG = "TfrOverlay";
+    private static final String TAG = "ZoneOverlay";
 
     /**
      * Past this the store is thrown away at attach and rebuilt from the tiles. A
@@ -62,7 +45,7 @@ public class TfrOverlay {
     private static final long MAX_STORE_BYTES = 64L * 1024L * 1024L;
 
     private volatile boolean storeWasReset;
-    private static final String PROVIDER = "TFR";
+    private static final String PROVIDER = "AeroZona";
     /** Appended to a type's key for the set holding that type's labels. */
     /**
      * Public so a caller can hide one kind's labels without hiding its areas: the set
@@ -70,7 +53,7 @@ public class TfrOverlay {
      * the whole key as well as the type it belongs to.
      */
     public static final String LABEL_SUFFIX = " \u0000labels";
-    private static final String TYPE = "tfr";
+    private static final String TYPE = "zone";
 
     private final MapView mapView;
     private final Context pluginContext;
@@ -107,14 +90,6 @@ public class TfrOverlay {
 
     /** One area to draw. */
     public static class Drawn {
-        /**
-         * Which set this belongs to, and what the filter is keyed on: the FAA's own raw
-         * type string, never the label. Two raw types can render to one label -- a missing
-         * type and a literal "OTHER" both read "Other" -- and if they shared a set,
-         * switching one off would take the other off the map while the list still showed
-         * it. That is the "missing from the map reads as clear airspace" failure, in the
-         * one place the list and the map are supposed to follow a single rule.
-         */
         /** Which restriction this belongs to, so a place filter can hide all of its areas. */
         public final String notamId;
         public final String setKey;
@@ -151,7 +126,7 @@ public class TfrOverlay {
         }
     }
 
-    public TfrOverlay(MapView mapView, Context pluginContext, File storeFile, String title) {
+    public ZoneOverlay(MapView mapView, Context pluginContext, File storeFile, String title) {
         this.mapView = mapView;
         this.pluginContext = pluginContext;
         this.storeFile = storeFile;
@@ -198,35 +173,18 @@ public class TfrOverlay {
                                 a = attributesOf(feature.getId());
                             String label = feature.getName();
                             if (a != null) {
-                                final String notam = string(a, "notam_id");
-                                if (notam != null)
-                                    item.setMetaString("tfr_notam_id", notam);
                                 final String icao = string(a, "metar_icao");
                                 if (icao != null)
                                     item.setMetaString("metar_icao", icao);
                                 final String shelf = string(a, "airspace_id");
                                 if (shelf != null)
                                     item.setMetaString("airspace_id", shelf);
-                                final String oas = string(a, "obstacle_oas");
-                                if (oas != null)
-                                    item.setMetaString("obstacle_oas", oas);
-                                final String cell = string(a, "uasfm_id");
-                                if (cell != null)
-                                    item.setMetaString("uasfm_id", cell);
-                                final String nms = string(a, "nms_id");
-                                if (nms != null)
-                                    item.setMetaString("nms_id", nms);
-                                final String noFly = string(a, "nsufr_id");
-                                if (noFly != null)
-                                    item.setMetaString("nsufr_id", noFly);
                                 final String place = string(a, "place");
                                 if (place != null && !place.isEmpty())
                                     label = place;
                             }
                             item.setMetaString("title", label);
                             item.setMetaString("callsign", label);
-                            // Two overlapping TFRs give ATAK a chooser, and without an
-                            // icon those rows come up blank.
                             item.setMetaString("iconUri", "asset://icons/details.png");
                             item.setMetaInteger("iconColor", 0xFFFFFFFF);
                             return item;
@@ -245,11 +203,6 @@ public class TfrOverlay {
                             return dedupe(super.deepHitTestItems(xpos, ypos, point, view));
                         }
 
-                        /**
-                         * ATAK hands the same feature back once per hit-test control, and a
-                         * TFR with an inner and an outer ring is two features of one
-                         * restriction. The NOTAM is the key where there is one.
-                         */
                         private SortedSet<MapItem> dedupe(SortedSet<MapItem> hits) {
                             if (hits == null || hits.isEmpty())
                                 return hits;
@@ -260,29 +213,12 @@ public class TfrOverlay {
                             final Set<String> seen = new HashSet<>();
                             final SortedSet<MapItem> out = new TreeSet<>(hits.comparator());
                             for (MapItem m : hits) {
-                                final String notam = m.getMetaString("tfr_notam_id", null);
                                 final String icao = m.getMetaString("metar_icao", null);
-                                // Airspace is three features per shelf -- the volume, the
-                                // footprint under it and the label -- so without its own
-                                // key the chooser listed Chino Class D three times.
-                                final String shelf = m.getMetaString("airspace_id", null);
-                                // Obstacles are three features each -- mast, glyph and
-                                // pill -- so without this the chooser lists one tower
-                                // three times, the same way airspace did.
-                                final String oas = m.getMetaString("obstacle_oas", null);
-                                final String cell = m.getMetaString("uasfm_id", null);
-                                // A NOTAM is an area, a glyph and a pill: one row.
-                                final String nms = m.getMetaString("nms_id", null);
-                                // A no-fly area is its outline, a volume and a label.
-                                final String noFly = m.getMetaString("nsufr_id", null);
-                                final String key = notam != null ? "n:" + notam
-                                        : icao != null ? "m:" + icao
-                                                : shelf != null ? "a:" + shelf
-                                                        : oas != null ? "o:" + oas
-                                                                : cell != null ? "u:" + cell
-                                                                        : nms != null ? "x:" + nms
-                                                                                : noFly != null ? "s:" + noFly
-                                                                                        : "f:" + m.getMetaLong("featureid", -1);
+                                // A zone is its volume, its footprint and its label: one row.
+                                final String zone = m.getMetaString("airspace_id", null);
+                                final String key = icao != null ? "m:" + icao
+                                        : zone != null ? "a:" + zone
+                                                : "f:" + m.getMetaLong("featureid", -1);
                                 if (seen.add(key))
                                     out.add(m);
                             }
@@ -319,11 +255,6 @@ public class TfrOverlay {
      * attribute rows, 29,304 of them orphaned, in a 33 MB file; another phone running
      * longer reached 346 MB for the same few hundred features. Nothing the plugin can
      * delete through the store API reaches those rows.
-     *
-     * <p>Throwing the file away is safe because the durable copy is the tile cache
-     * beside it: airspace, obstacles and UAS ceilings are all read from disk, so the
-     * picture comes back with no network. Tested on 2026-10-08 with the file deleted and
-     * both radios off: 804 features rebuilt from the tiles.
      *
      * <p>At attach, before the store is opened, because a live store must never be
      * disposed: a query already running on the renderer's thread would call into a
@@ -498,11 +429,6 @@ public class TfrOverlay {
             final boolean isLabelSet = key.endsWith(LABEL_SUFFIX);
             final String type = isLabelSet
                     ? key.substring(0, key.length() - LABEL_SUFFIX.length()) : key;
-            // The latest wish, not the one this task was queued with: two quick taps must
-            // end where the button says. A label set answers to the label gate as well as
-            // to its own type.
-            // The whole key as well as the base type: hiding "as:B" hides Class B, and
-            // hiding "as:B \u0000labels" hides only its names.
             if (visible && !typesOff.contains(type) && !typesOff.contains(key)
                     && (!isLabelSet || labelsOn))
                 show.add(e.getValue());
@@ -572,10 +498,6 @@ public class TfrOverlay {
     /**
      * Replace everything on the map with this set. Worker thread only: it writes a
      * database, and one insert at a time on main has ATAK re-query the store per insert.
-     *
-     * <p>A failed sync must never call this. The difference between "there are no TFRs"
-     * and "we could not ask" is only known by the caller, and an empty list honored here
-     * would blank the map in both cases.
      */
     /**
      * A cheap fingerprint of what was last written.
@@ -743,8 +665,6 @@ public class TfrOverlay {
         try {
             c = store.queryFeatureSets(new FeatureDataStore2.FeatureSetQueryParameters());
             while (c.moveToNext()) {
-                // getType() is the raw FAA type this set was written with, which is what
-                // the filter keys on. getName() is only what Overlay Manager shows.
                 final String key = c.get().getType();
                 setIds.put(key, c.get().getId());
                 setKeyById.put(c.get().getId(), key);

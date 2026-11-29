@@ -7,19 +7,12 @@ import com.atakmap.map.elevation.ElevationManager;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * How much room is above the operator's head.
- *
- * <p>The whole reason a TFR's numbers are hard to use on the ground: the notice publishes
- * a ceiling in feet above mean sea level, and the person reading it is standing on a
- * ridge. "7,500 ft MSL" and "4,300 ft above you" are the same restriction, and only one of
- * them answers the question being asked. Doing that arithmetic is what this plugin is for.
- */
-public final class TfrVertical {
+/** How much room is above the operator's head. */
+public final class Vertical {
 
     private static final double FT_PER_M = 1d / 0.3048d;
 
-    private TfrVertical() {
+    private Vertical() {
     }
 
     /**
@@ -61,7 +54,7 @@ public final class TfrVertical {
      * someone standing in it. A ceiling published above sea level has to have the
      * operator's own altitude taken off it.
      */
-    public static String headroom(TfrArea a, double myFeetMsl) {
+    public static String headroom(ZoneArea a, double myFeetMsl) {
         if (a == null || !a.ceiling.present || a.ceiling.surface)
             return null;
         if (a.ceiling.agl && !a.ceiling.flightLevel)
@@ -75,7 +68,7 @@ public final class TfrVertical {
     }
 
     /** The floor the same way, for a restriction that does not start at the surface. */
-    public static String floorFromHere(TfrArea a, double myFeetMsl) {
+    public static String floorFromHere(ZoneArea a, double myFeetMsl) {
         if (a == null || !a.floor.present || a.floor.surface || a.floor.feet <= 0)
             return null;
         if (a.floor.agl && !a.floor.flightLevel)
@@ -88,14 +81,8 @@ public final class TfrVertical {
         return "its floor is " + comma((int) above) + " ft above you";
     }
 
-    /**
-     * Whether a point is inside an area's ring, by ray casting.
-     *
-     * <p>Flat arithmetic on latitude and longitude. A TFR is tens of miles across and this
-     * only decides a sentence in a list, so the error from not doing it on a sphere is far
-     * below anything that would change what the sentence says.
-     */
-    public static boolean inside(TfrArea a, GeoPoint p) {
+    /** Whether a point is inside an area's ring, by ray casting. */
+    public static boolean inside(ZoneArea a, GeoPoint p) {
         if (a == null || p == null)
             return false;
         return inside(a.ring, p.getLatitude(), p.getLongitude());
@@ -103,7 +90,7 @@ public final class TfrVertical {
 
     /**
      * The same test against a bare ring, which is what airspace carries: a shelf is a
-     * list of outer rings with holes, not a {@link TfrArea}. One implementation, so a
+     * list of outer rings with holes, not a {@link ZoneArea}. One implementation, so a
      * restriction and a shelf can never disagree about whether a point is inside.
      */
     public static boolean inside(List<double[]> r, double y, double x) {
@@ -118,14 +105,6 @@ public final class TfrVertical {
                 in = !in;
         }
         return in;
-    }
-
-    /** The area of a restriction the operator is standing in, or null. */
-    public static TfrArea areaContaining(Tfr t, GeoPoint p) {
-        for (TfrArea a : t.drawable())
-            if (inside(a, p))
-                return a;
-        return null;
     }
 
     public static String comma(int n) {

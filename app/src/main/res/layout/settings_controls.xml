@@ -85,7 +85,6 @@
         android:paddingTop="4dp"
         android:visibility="gone" />
 
-    <!-- The operator's own geofences made from restrictions. -->
     <LinearLayout
         android:id="@+id/fold_fences_row"
         android:layout_width="match_parent"
@@ -160,12 +159,6 @@
         android:orientation="vertical"
         android:paddingTop="4dp"
         android:visibility="gone">
-
-        <LinearLayout
-            android:id="@+id/updates_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal" />
 
         <TextView
             android:id="@+id/downloaded_note"

@@ -12,14 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Airfield observations from aviationweather.gov.
- *
- * <p>Open and keyless, and queryable by bounding box, which is what a plugin needs: a
- * two-degree box around Los Angeles returns thirty-four stations, the whole of California
- * and Nevada seventy. So unlike the restrictions -- which are fetched nationally because
- * the list carries no coordinates -- these are fetched for where the operator is looking.
- */
+/** Airfield observations from aviationweather.gov. */
 public final class MetarFeed {
 
     private static final String TAG = "MetarFeed";

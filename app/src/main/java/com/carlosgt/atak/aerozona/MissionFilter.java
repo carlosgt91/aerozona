@@ -9,8 +9,8 @@ import java.util.List;
  *
  * <p><b>Safe when in doubt: it never hides a zone that could apply.</b> A zone is hidden
  * only when its floor is above the ground (AGL) and the planned height stays below it, or
- * when the whole flight is indoors. A floor above sea level (AMSL) is never used to hide:
- * the terrain under every point of the flight is not known here. ENAIRE already puts the
+ * when the whole flight is indoors. A floor above sea level (AMSL) hides only when it is
+ * above any ground in Spain plus the flight's height. ENAIRE already puts the
  * legal step in the geometry (CTR and ATZ from 60 m AGL, the aerodrome box from the
  * ground), so the AGL rule is what decides in practice. The context boxes (non-EASA,
  * infrastructure owner, building permission) only change the checklist, never the map.
@@ -61,7 +61,12 @@ public final class MissionFilter {
         // A non-EASA flight is outside the urban zone altogether (art. 40.5).
         if (category == CAT_A3 && isUrban(a) && !nonEasa)
             return Verdict.NOT_ALLOWED;
-        if (above(a.floor, heightAglM))
+        // ENAIRE marks aerodrome floors as AGL but may measure them from the aerodrome
+        // reference point (LEDD: "45 m medidos desde el punto de referencia"). Over higher
+        // ground a low flight is inside such a zone, so its floor never hides it.
+        if (!fromReferencePoint(a) && above(a.floor, heightAglM))
+            return Verdict.HIDE;
+        if (aboveAllTerrain(a.floor, heightAglM))
             return Verdict.HIDE;
         return Verdict.SHOW;
     }
@@ -74,13 +79,40 @@ public final class MissionFilter {
     static final double MARGIN_M = 0.5d;
 
     /** True only for a floor stated above the ground and clearly higher than the whole flight. */
-    static boolean above(TfrArea.Vert floor, double heightAglM) {
+    static boolean above(ZoneArea.Vert floor, double heightAglM) {
         return floor != null && floor.present && floor.agl && !floor.surface
                 && !Double.isNaN(heightAglM) && heightAglM < floor.metres - MARGIN_M;
     }
 
     static boolean isUrban(Airspace a) {
         return "Urbano".equals(a.uasLayer);
+    }
+
+    static boolean isAero(Airspace a) {
+        return "Aero".equals(a.uasLayer);
+    }
+
+    /**
+     * Whether an aerodrome floor may be measured from the aerodrome and not from the ground
+     * under the drone: ENAIRE says so in the zone's text. No text says nothing, so it counts.
+     */
+    static boolean fromReferencePoint(Airspace a) {
+        if (!isAero(a))
+            return false;
+        final String m = a.message == null ? ""
+                : a.message.toLowerCase(java.util.Locale.ROOT);
+        return m.trim().isEmpty() || m.contains("punto de referencia")
+                || m.contains("reference point");
+    }
+
+    /** Spain's highest ground (Teide, 3,715 m) and some margin. */
+    static final double TOP_TERRAIN_M = 3750d;
+
+    /** True for a floor above sea level that no flight at this height reaches anywhere in Spain. */
+    static boolean aboveAllTerrain(ZoneArea.Vert floor, double heightAglM) {
+        return floor != null && floor.present && !floor.agl && !floor.surface
+                && !Double.isNaN(heightAglM)
+                && floor.metres > TOP_TERRAIN_M + heightAglM;
     }
 
     /** What is left to arrange for a zone the flight is in, one line per item. */
@@ -112,7 +144,10 @@ public final class MissionFilter {
                                     "Non-EASA: art. 39 may exempt it from the owner's permission; check.")
                             : Lang.t("Permiso previo y expreso del titular de la infraestructura (art. 39).",
                                     "Prior express permission of the infrastructure owner (art. 39)."));
-        } else if ("Aero".equals(layer)) {
+        } else if (isAero(a)) {
+            if (above(a.floor, heightAglM))
+                out.add(Lang.t("Límite inferior por encima de la altura prevista, pero puede estar medido desde el punto de referencia del aeródromo: comprobar el texto de la zona.",
+                        "Floor above the planned height, but it may be measured from the aerodrome reference point: check the zone's text."));
             out.add(Lang.t("Coordinación con el aeródromo o el proveedor ATS (art. 43), salvo VLOS a 60 m o menos en CTR/FIZ fuera de la zona de aeródromo (art. 42).",
                     "Coordination with the aerodrome or the ATS provider (art. 43), except VLOS at 60 m or less in a CTR/FIZ outside the aerodrome zone (art. 42)."));
         } else if (isUrban(a)) {

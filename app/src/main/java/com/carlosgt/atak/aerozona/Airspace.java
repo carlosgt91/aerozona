@@ -4,23 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * One shelf of airspace: a boundary, a floor and a ceiling, and what it is.
- *
- * <p><b>A shelf, not an airspace.</b> The FAA publishes Class B as one row per step of the
- * upside-down wedding cake, each with its own floor: Los Angeles comes back as twelve rows,
- * {@code SFC/10000} over the airport and then 2,000, 2,500, 4,000, 5,000, 6,000, 7,000,
- * 8,000 and 9,000 further out, all topping at 10,000 MSL. That is exactly the unit a
- * 3D render needs, so the shelf is the object here and nothing tries to reassemble the
- * cake.
- *
- * <p>The vertical fields are encoded the way the TFR XNOTAM encodes them -- a value, a
- * unit and a code saying what it is measured from -- so this reuses {@link TfrArea.Vert}
- * rather than growing a second vocabulary for the same idea.
- *
- * <p>No ATAK or Android types here on purpose: like {@link Tfr} and {@link TfrParser},
- * this can be run against the real feed on a desktop JVM without a device.
- */
+/** One shelf of airspace: a boundary, a floor and a ceiling, and what it is. */
 public class Airspace {
 
     /** The two layers these shelves are switched by, on the front page. */
@@ -31,7 +15,6 @@ public class Airspace {
     public String id = "";
     /** {@code IDENT_TXT}, usually the airport -- KLAX, KONT. Often empty on en-route airspace. */
     public String ident = "";
-    /** {@code NAME_TXT}, e.g. "LOS ANGELES CLASS B". */
     public String name = "";
     /** {@code CLASS_CODE}: A through G, "Other", or empty on things that have no class. */
     public String classCode = "";
@@ -42,15 +25,11 @@ public class Airspace {
     /** {@code WORKHR_CODE}: when it is active. Empty means continuous. */
     public String workHours = "";
 
-    /**
-     * Where the shelf came from. Empty for the original FAA feed, {@link #SOURCE_ENAIRE_UAS}
-     * for a Spanish UAS geographic zone (RD 517/2024, ED-318 fields).
-     */
     public String source = "";
     public static final String SOURCE_ENAIRE_UAS = "enaire-uas";
     /** An ENAIRE UAS NOTAM area: {@link #uasType} holds the Q code, times are items B/C. */
     public static final String SOURCE_ENAIRE_NOTAM = "enaire-notam";
-    /** The NOTAM layer key, the same string TfrManager.LAYER_NOTAMS uses. */
+    /** The NOTAM layer key, the same string ZoneManager.LAYER_NOTAMS uses. */
     public static final String LAYER_NOTAMS = "notams";
 
     /** ENAIRE charted airspace (CTR, ATZ, FIZ, D/P/R, RMZ, TMZ, sport activity zones). */
@@ -102,12 +81,12 @@ public class Airspace {
         return SOURCE_ENAIRE_UAS.equals(source);
     }
 
-    public final TfrArea.Vert floor = new TfrArea.Vert();
-    public final TfrArea.Vert ceiling = new TfrArea.Vert();
+    public final ZoneArea.Vert floor = new ZoneArea.Vert();
+    public final ZoneArea.Vert ceiling = new ZoneArea.Vert();
 
     /**
      * The boundary, one entry per disjoint part, each part's first ring the outside and
-     * the rest holes. {lat, lon} per vertex, matching {@link TfrArea#ring}.
+     * the rest holes. {lat, lon} per vertex, matching {@link ZoneArea#ring}.
      */
     public final List<Part> parts = new ArrayList<>();
 
@@ -130,27 +109,22 @@ public class Airspace {
             return LAYER_NOTAMS;
         if (isEnaireAirspace())
             return LAYER_SUA;
-        if (isClass())
+        if (isUasZone())
             return LAYER_CLASSES;
-        if (isSpecialUse())
-            return LAYER_SUA;
         return "";
     }
 
-    public boolean isClass() {
-        // UAS zones ride on the classes layer: same switch, same pipeline.
-        return isUasZone() || "CLASS".equalsIgnoreCase(typeCode);
-    }
-
-    /**
-     * Special Use Airspace, as the FAA defines the set: Prohibited, Restricted, Warning,
-     * Alert and Military Operations Areas. Controlled Firing Areas are in the definition
-     * too but are not charted and are not published here.
-     */
-    public boolean isSpecialUse() {
-        final String t = typeCode == null ? "" : typeCode.trim().toUpperCase(Locale.US);
-        return "P".equals(t) || "R".equals(t) || "W".equals(t) || "A".equals(t)
-                || "MOA".equals(t);
+    public static java.util.Map<String, Integer> countsFor(Iterable<Airspace> all,
+            String layer) {
+        final java.util.Map<String, Integer> out = new java.util.LinkedHashMap<>();
+        for (Airspace a : all) {
+            if (!layer.equals(a.layer()))
+                continue;
+            final String k = a.setKey();
+            final Integer n = out.get(k);
+            out.put(k, n == null ? 1 : n + 1);
+        }
+        return out;
     }
 
     /**
@@ -170,11 +144,6 @@ public class Airspace {
         if (isUasZone())
             return "uas:" + (uasType == null || uasType.trim().isEmpty()
                     ? "?" : uasType.trim().toUpperCase(Locale.US));
-        if (isClass())
-            return "as:" + (classCode == null || classCode.trim().isEmpty()
-                    ? "?" : classCode.trim().toUpperCase(Locale.US));
-        if (isSpecialUse())
-            return "sua:" + typeCode.trim().toUpperCase(Locale.US);
         return "";
     }
 
@@ -194,22 +163,6 @@ public class Airspace {
                 return Lang.t("NOTAM: zona restringida o peligrosa",
                         "NOTAM: restricted or danger area");
             return Lang.t("NOTAM: otros", "NOTAM: other");
-        }
-        if (key.startsWith("as:"))
-            return Lang.t("Espacio aéreo clase " + key.substring(3), "Class " + key.substring(3) + " airspace");
-        if (key.startsWith("sua:")) {
-            final String t = key.substring(4);
-            if ("P".equals(t))
-                return Lang.t("Zonas prohibidas", "Prohibited areas");
-            if ("R".equals(t))
-                return Lang.t("Zonas restringidas", "Restricted areas");
-            if ("W".equals(t))
-                return Lang.t("Zonas de peligro", "Warning areas");
-            if ("A".equals(t))
-                return Lang.t("Zonas de alerta", "Alert areas");
-            if ("MOA".equals(t))
-                return Lang.t("Zonas de operaciones militares", "Military operations areas");
-            return t;
         }
         return key;
     }
@@ -283,12 +236,7 @@ public class Airspace {
         return layer == null ? "" : layer;
     }
 
-    /**
-     * What the operator is told this is, in a few words.
-     *
-     * <p>The source's {@code NAME_TXT} is shouted and repeats the class ("LOS ANGELES
-     * CLASS B"), so it is title-cased and the class is not said twice.
-     */
+    /** What the operator is told this is, in a few words. */
     public String title() {
         if (isEnaireAirspace()) {
             final String n = name == null ? "" : name.trim();
@@ -312,14 +260,7 @@ public class Airspace {
         return setName(setKey());
     }
 
-    /**
-     * The one line that answers "what am I under".
-     *
-     * <p>An unstated ceiling is said as "and up" rather than as "unstated". Class E
-     * transition areas have no published top -- they run up to whatever is above them --
-     * and printing the absence as a missing field reads as a gap in our data instead of
-     * what the airspace actually is.
-     */
+    /** The one line that answers "what am I under". */
     public String heights() {
         if (isEnaireAirspace() && (!floorText.isEmpty() || !ceilingText.isEmpty()))
             return (floorText.isEmpty() ? "SFC" : floorText) + " – "
@@ -346,7 +287,7 @@ public class Airspace {
         return mslFeet >= lo && mslFeet <= hi;
     }
 
-    private static double heightFt(TfrArea.Vert v, double groundFeetMsl, double absent) {
+    private static double heightFt(ZoneArea.Vert v, double groundFeetMsl, double absent) {
         if (!v.present)
             return absent;
         if (v.surface)

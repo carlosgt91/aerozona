@@ -1,5 +1,6 @@
 package com.carlosgt.atak.aerozona.ui;
 
+import com.carlosgt.atak.aerozona.Lang;
 import com.atakmap.android.maps.MapView;
 import com.atakmap.android.widgets.AbstractParentWidget;
 import com.atakmap.android.widgets.MapWidget;
@@ -25,7 +26,7 @@ import com.atakmap.coremap.log.Log;
  */
 public final class ScaleBar {
 
-    private static final String TAG = "TFR";
+    private static final String TAG = "AeroZona";
 
     /** Roughly the bar's own width; only used by the fallback. */
     private static final double FALLBACK_BAR_PIXELS = 200;
@@ -111,7 +112,7 @@ public final class ScaleBar {
      */
     public static String gate(long meters) {
         if (meters <= 0)
-            return "Always";
+            return Lang.t("Siempre", "Always");
         final double big = meters / Units.bigToMeters(1);
         final double rounded = Math.rint(big * 100) / 100;
         final String n = rounded == Math.rint(rounded)

@@ -86,13 +86,34 @@ de 0,25° y se conservan 7 días en el dispositivo.
   o específica). La altura es la del planificador.
 
   - Oculta solo lo que no puede aplicar: vuelo en interior, o zonas con el suelo
-    sobre el terreno (AGL) por encima de la altura planificada.
-  - Un suelo sobre el nivel del mar (AMSL) nunca oculta la zona.
+    sobre el terreno (AGL) por encima de la altura planificada. Una zona
+    aeronáutica cuyo suelo se mide desde el punto de referencia del aeródromo, o
+    que no lo aclara, no se oculta.
+  - Un suelo sobre el nivel del mar (AMSL) solo la oculta si supera cualquier
+    relieve de España más la altura planificada.
   - A3 en zona urbana sale en rojo (salvo operación no EASA).
   - No EASA, titular de la infraestructura y permiso del edificio cambian la
     lista *Para esta misión* de la ficha de cada zona.
 
   Referencia: no sustituye a drones.enaire.es.
+]
+]
+
+#tak-slide[
+= Geocercas de aviso
+
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/geocerca.jpg", width: 100%)
+][
+  *Geocerca*, en la ficha de una zona, crea una geocerca de ATAK.
+
+  - *No entrar*: avisa de cualquier elemento que entre.
+  - *No salir*: ATAK pide qué elementos vigilar y avisa cuando uno sale. También
+    en *Plan de vuelo UAS*, *Punto de despegue*, para el área del plan.
+  - Solo avisa en este teléfono y a cualquier altura. No frena al dron, que debe
+    verse en ATAK.
+  - Es una copia: *Ajustes*, *Geocercas* señala las que ya no coinciden con la
+    zona publicada.
 ]
 ]
 
@@ -201,8 +222,9 @@ pero no se computa; verifique siempre el horario concreto antes del vuelo.
   - *Medir desde:* calcula distancias y la línea «Está en:» desde su posición GPS
     o desde un punto designado en el mapa.
   - *Leyenda del mapa:* relación de todos los colores y símbolos activos.
-  - *Actualizaciones:* frecuencia con la que se renuevan los datos en el
-    dispositivo.
+  - *Geocercas:* las creadas desde una zona y si siguen vigentes.
+  - *Actualizaciones:* automáticas; los NOTAM cada 30 minutos, las zonas
+    UAS y el espacio aéreo cada 7 días.
 ]
 ]
 
@@ -381,13 +403,34 @@ sea level) as published by ENAIRE. Cached on device for 7 days.
   specific). The height is the planner's.
 
   - Hides only what cannot apply: an indoor flight, or zones whose floor above
-    the ground (AGL) is higher than the planned height.
-  - A floor above sea level (AMSL) never hides a zone.
+    the ground (AGL) is higher than the planned height. An aeronautical zone
+    whose floor is measured from the aerodrome reference point, or that does not
+    say, is not hidden.
+  - A floor above sea level (AMSL) hides a zone only when it is above any ground
+    in Spain plus the planned height.
   - A3 in an urban zone shows red (unless the operation is non-EASA).
   - Non-EASA, infrastructure owner and building permission change each zone's
     *For this mission* checklist.
 
   For reference only: it does not replace drones.enaire.es.
+]
+]
+
+#tak-slide[
+= Warning geofences
+
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/geocerca.jpg", width: 100%)
+][
+  *Geofence* ("Geocerca"), on a zone's details sheet, makes an ATAK geofence.
+
+  - *Keep out* ("No entrar"): warns of anything that enters.
+  - *Stay in* ("No salir"): ATAK asks which items to watch and warns when one
+    leaves. Also in *UAS Flight Plan*, *Launch point*, for the plan's area.
+  - It only warns on this phone, at any height. It does not stop the drone, which
+    must show in ATAK.
+  - It is a copy: *Settings*, *Geofences* marks those that no longer match the
+    published zone.
 ]
 ]
 
@@ -493,8 +536,9 @@ evaluated programmatically; always check the schedule before flying.
   - *Measure from* ("Medir desde"): calculates distances and the "You are in"
     status line from your GPS position or a selected map coordinate.
   - *Map key* ("Leyenda del mapa"): index of all active colors and layer symbols.
-  - *Updates* ("Actualizaciones"): set the frequency for background restriction
-    and weather data updates.
+  - *Geofences* ("Geocercas"): those made from a zone and whether they still hold.
+  - *Updates* ("Actualizaciones"): automatic; NOTAMs every 30 minutes, UAS zones
+    and airspace every 7 days.
 ]
 ]
 

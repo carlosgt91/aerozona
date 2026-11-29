@@ -11,9 +11,8 @@ un plugin ATAK para pilotos de drones en Estados Unidos. Se ha conservado su
 estructura (paneles, planificador de vuelo, línea «Está en:») y se ha rehecho
 todo lo que depende del país:
 
-  - Se han desactivado todas las capas y fuentes de EE. UU. (FAA, LAANC, TFR,
-    obstáculos FAA, Flight Service): su código sigue en el repositorio, pero
-    AeroZona nunca las muestra ni las descarga. Las sustituyen fuentes españolas:
+  - Se ha eliminado el código de todas las capas y fuentes de EE. UU. (FAA,
+    LAANC, TFR, obstáculos FAA, Flight Service). Las sustituyen fuentes españolas:
     zonas UAS, NOTAM UAS y espacio aéreo de ENAIRE, METAR/TAF y AEMET
     OpenData (avisos, observación y predicción municipal).
   - El planificador sigue la normativa española (RD 517/2024) y las zonas
@@ -212,9 +211,8 @@ an ATAK plugin for drone pilots in the United States. Its structure was kept
 (panels, flight planner, the "Está en:" status line) and everything
 country-specific was rebuilt:
 
-  - Every US layer and data source (FAA, LAANC, TFR, FAA obstacles, Flight
-    Service) is switched off: the code is still in the repository, but
-    AeroZona never shows or downloads them. Spanish sources replace them: ENAIRE UAS zones,
+  - The code of every US layer and data source (FAA, LAANC, TFR, FAA
+    obstacles, Flight Service) has been removed. Spanish sources replace them: ENAIRE UAS zones,
     UAS NOTAMs and airspace, METAR/TAF and AEMET OpenData (warnings,
     observations and municipal forecasts).
   - The flight planner follows Spanish rules (RD 517/2024) and the UAS

@@ -29,16 +29,7 @@ public class Metar {
     /** Observation time, UTC millis. */
     public long obsMs;
 
-    /**
-     * What the source says the category is.
-     *
-     * <p><b>Published, not computed.</b> aviationweather.gov returns {@code fltCat} and it
-     * is the authority; deriving it here from ceiling and visibility would eventually
-     * disagree with every other aviation tool the operator looks at, over rounding or over
-     * which layers count as a ceiling. Where the source gives none -- two of seventy
-     * stations across California and Nevada, both reporting visibility but no cloud data
-     * at all -- the answer is UNKNOWN and the plugin says so rather than guessing.
-     */
+    /** What the source says the category is. */
     public Cat category = Cat.UNKNOWN;
 
     /** As reported, e.g. "10+" for ten statute miles or more. Empty when absent. */

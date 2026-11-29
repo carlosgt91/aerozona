@@ -1,6 +1,6 @@
 # Guía de usuario de AeroZona / AeroZona User Guide
 
-**Version 1.1.0 · Guía de usuario / User Guide**
+**Version 1.3.0 · Guía de usuario / User Guide**
 
 AeroZona se distribuye solo como APK firmado por tak.gov, por canal oficial. Instálelo y cárguelo en el Administrador de complementos de ATAK. / AeroZona ships only as the tak.gov-signed APK through official channels; install it and load it in ATAK's Plugins manager.
 
@@ -89,7 +89,9 @@ Zonas geográficas de UAS publicadas oficialmente por ENAIRE conforme al Real De
 
 Los límites verticales se indican en metros AGL (sobre el terreno) o AMSL (sobre el nivel del mar) según los publica oficialmente ENAIRE. Se descargan por bloques de 0,25° y se conservan 7 días en el dispositivo.
 
-**Filtro por misión.** En la capa *Zonas UAS*, *Filtro por misión* y *Categoría del dron* (A1: < 250 g, C0, C1; A2: C2; A3: C3/C4 hasta 25 kg; específica). La altura es la del planificador (§11). Oculta solo lo que no puede aplicar: vuelo en interior, o zonas cuyo suelo sobre el terreno (AGL) queda por encima de la altura planificada; un suelo sobre el nivel del mar (AMSL) nunca la oculta. A3 en zona urbana sale en rojo (no se permite), salvo operación no EASA (art. 40.5). Las casillas *no EASA*, *titular de la infraestructura* y *permiso del titular del edificio* nunca ocultan nada: cambian la lista *Para esta misión* de la ficha de cada zona (RD 517/2024, arts. 39–43).
+**Geocercas de aviso.** En la ficha de una zona, *Geocerca* crea una geocerca de ATAK: *No entrar* avisa de cualquier elemento que entre; *No salir* pide qué elementos vigilar y avisa cuando uno sale. En *Plan de vuelo UAS → Punto de despegue*, *Geocerca: no salir* usa el círculo o el área dibujada. Avisan solo en este teléfono y a cualquier altura, no frenan al dron (que debe verse en ATAK) y son una copia: *Ajustes → Geocercas* señala las que ya no coinciden con la zona publicada. El contorno tiene un margen de unos 10 a 30 m.
+
+**Filtro por misión.** En la capa *Zonas UAS*, *Filtro por misión* y *Categoría del dron* (A1: < 250 g, C0, C1; A2: C2; A3: C3/C4 hasta 25 kg; específica). La altura es la del planificador (§11). Oculta solo lo que no puede aplicar: vuelo en interior, o zonas cuyo suelo sobre el terreno (AGL) queda por encima de la altura planificada, salvo las aeronáuticas cuyo suelo se mide desde el punto de referencia del aeródromo o no lo aclaran; un suelo sobre el nivel del mar (AMSL) solo la oculta si supera cualquier relieve de España más la altura planificada. A3 en zona urbana sale en rojo (no se permite), salvo operación no EASA (art. 40.5). Las casillas *no EASA*, *titular de la infraestructura* y *permiso del titular del edificio* nunca ocultan nada: cambian la lista *Para esta misión* de la ficha de cada zona (RD 517/2024, arts. 39–43).
 
 ---
 
@@ -165,7 +167,7 @@ Accesible desde el botón **Ajustes** del panel principal:
 
 - **Medir desde:** calcula distancias y la línea «Está en:» desde su posición GPS o desde un punto designado en el mapa.
 - **Leyenda del mapa:** relación completa de colores y símbolos activos en cartografía.
-- **Actualizaciones:** frecuencia de renovación en segundo plano de restricciones y datos meteorológicos.
+- **Actualizaciones:** automáticas: los NOTAM cada 30 minutos; las zonas UAS y el espacio aéreo, cada 7 días. Indica cuánto ocupa lo descargado.
 
 ---
 
@@ -276,7 +278,7 @@ Spanish UAS geographic zones published by ENAIRE pursuant to Royal Decree 517/20
 
 Vertical limits are stated in metres AGL (above ground level) or AMSL (above mean sea level) as published by ENAIRE. Cached on device for 7 days.
 
-**Mission filter.** In the *UAS zones* layer, *Mission filter* and *Drone category* (A1: < 250 g, C0, C1; A2: C2; A3: C3/C4 up to 25 kg; specific). The height is the planner's (§11). It hides only what cannot apply: an indoor flight, or zones whose floor above the ground (AGL) is higher than the planned height; a floor above sea level (AMSL) never hides a zone. A3 in an urban zone shows red (not allowed), unless the operation is non-EASA (art. 40.5). The *non-EASA*, *infrastructure owner* and *building owner's permission* boxes never hide anything: they change each zone's *For this mission* checklist (RD 517/2024, arts. 39–43).
+**Mission filter.** In the *UAS zones* layer, *Mission filter* and *Drone category* (A1: < 250 g, C0, C1; A2: C2; A3: C3/C4 up to 25 kg; specific). The height is the planner's (§11). It hides only what cannot apply: an indoor flight, or zones whose floor above the ground (AGL) is higher than the planned height, except aeronautical ones whose floor is measured from the aerodrome reference point or that do not say; a floor above sea level (AMSL) hides a zone only when it is above any ground in Spain plus the planned height. A3 in an urban zone shows red (not allowed), unless the operation is non-EASA (art. 40.5). The *non-EASA*, *infrastructure owner* and *building owner's permission* boxes never hide anything: they change each zone's *For this mission* checklist (RD 517/2024, arts. 39–43).
 
 ---
 
@@ -350,7 +352,7 @@ Accessed from the **Settings** ("Ajustes") button on the main pane:
 
 - **Measure from** ("Medir desde"): calculates distances and the "Está en:" status line from your GPS position or a selected map coordinate.
 - **Map key** ("Leyenda del mapa"): index of all active colors and layer symbols.
-- **Updates** ("Actualizaciones"): configure background refresh frequencies for restrictions and weather data.
+- **Updates** ("Actualizaciones"): automatic: NOTAMs every 30 minutes; UAS zones and airspace every 7 days. Shows how much is downloaded.
 
 ---
 

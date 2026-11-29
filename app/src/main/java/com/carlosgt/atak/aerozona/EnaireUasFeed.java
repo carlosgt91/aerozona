@@ -35,7 +35,7 @@ import java.util.zip.GZIPOutputStream;
  * the old answer is kept if the new one fails. Measured 2026-11-07: a 0.35 x 0.2 degree box
  * over Zaragoza took under a second and 100 KB for the three layers.
  *
- * <p>No ATAK types here: like {@link AirspaceFeed} this runs on a desktop JVM.
+ * <p>No ATAK types here: this runs on a desktop JVM.
  */
 public final class EnaireUasFeed {
 
@@ -262,10 +262,14 @@ public final class EnaireUasFeed {
         a.id = layer + ":" + (at.isNull("OBJECTID") ? text(at, "identifier")
                 : Long.toString(at.optLong("OBJECTID", 0L)));
         a.ident = text(at, "identifier");
-        a.name = text(at, "name");
+        a.name = Html.name(text(at, "name"));
         a.uasType = text(at, "type");
         a.reasons = text(at, "reasons");
         a.message = Html.toText(text(at, "message"));
+        // What ENAIRE wrote after the name ("Datos NO AIP. Fuente: …") is not lost.
+        final String rest = Html.nameRest(text(at, "name"));
+        if (!rest.isEmpty() && !a.message.contains(rest))
+            a.message = a.message.isEmpty() ? rest : rest + "\n\n" + a.message;
         a.contactName = text(at, "contactName");
         a.email = text(at, "email");
         a.phone = text(at, "phone");
@@ -275,12 +279,12 @@ public final class EnaireUasFeed {
         final String uom = text(at, "uom");
         vert(a.floor, at.optDouble("lower", Double.NaN), uom, text(at, "lowerReference"));
         vert(a.ceiling, at.optDouble("upper", Double.NaN), uom, text(at, "upperReference"));
-        AirspaceFeed.readRings(a.parts, rings);
+        ArcGisRings.read(a.parts, rings);
         return a;
     }
 
     /** One ED-318 limit: value, unit (M or FT) and reference (AGL or AMSL). */
-    static void vert(TfrArea.Vert v, double value, String uom, String ref) {
+    static void vert(ZoneArea.Vert v, double value, String uom, String ref) {
         if (Double.isNaN(value))
             return;
         final boolean metres = !"FT".equalsIgnoreCase(uom);

@@ -40,3 +40,6 @@ dist/
 
 # Built by gradle/typst.gradle into the source tree; tak.gov builds its own
 app/src/main/assets/usermanual.pdf
+
+# Informes locales del preflight de envío
+reports/
