@@ -3,147 +3,156 @@
 # ATAK Plugin — AeroZona
 
 [![ATAK-CIV](https://img.shields.io/badge/ATAK--CIV-5.8-blue.svg)](https://tak.gov)
-[![Normativa](https://img.shields.io/badge/Normativa-RD%20517%2F2024-success.svg)](#1-zonas-geográficas-de-uas-rd-5172024)
-[![Fuentes](https://img.shields.io/badge/Fuentes-ENAIRE%20%7C%20AEMET%20%7C%20METAR%2FTAF-orange.svg)](#-fuentes-de-datos)
-[![Versión](https://img.shields.io/badge/Versión-1.0.6-brightgreen.svg)](#-distribución)
-[![Licencia](https://img.shields.io/badge/Licencia-AGPL--3.0-lightgrey.svg)](LICENSE)
+[![Regulation](https://img.shields.io/badge/Regulation-RD%20517%2F2024-success.svg)](#1-uas-geographical-zones-rd-5172024)
+[![Sources](https://img.shields.io/badge/Sources-ENAIRE%20%7C%20AEMET%20%7C%20METAR%2FTAF-orange.svg)](#-data-sources)
+[![Version](https://img.shields.io/badge/Version-v1.3.0-brightgreen.svg)](https://github.com/carlosgt91/aerozona/releases/tag/v1.3.0)
+[![License](https://img.shields.io/badge/License-AGPL--3.0-lightgrey.svg)](LICENSE)
 
-**Conciencia del espacio aéreo para pilotos de UAS en España, dentro de ATAK.**  
-*Zonas geográficas de UAS de ENAIRE, NOTAM UAS, espacio aéreo con frecuencias, METAR/TAF y meteorología de AEMET, con planificador de vuelo.*
+**Airspace awareness for UAS pilots in Spain, inside ATAK.**  
+*ENAIRE UAS geographical zones, UAS NOTAMs, airspace with frequencies, METAR/TAF and AEMET weather, with flight planner, mission filter, and geofences.*
+
+---
+
+[English](README.md) • [Español](README.es.md)
 
 </div>
 
 ---
 
-## 📌 Qué es
+## 📌 What It Is
 
-**AeroZona** responde en el propio mapa de ATAK a las dos preguntas del piloto de UAS antes de despegar: **qué zonas y restricciones hay donde voy a volar** y **qué condiciones aplican a esa columna de aire**.
+**AeroZona** answers the two questions every UAS pilot asks before takeoff directly on the ATAK map: **what zones and restrictions exist where I am going to fly** and **what conditions apply to that air column**.
 
-Todo se procesa en el dispositivo: no necesita TAK Server ni misiones Data Sync. La línea **«Está en:»** resume al instante las zonas y NOTAM activos en la posición GPS o en el punto elegido.
+Everything is processed on-device: no TAK Server or Data Sync missions required. The **"Está en:"** line instantly summarizes active zones and NOTAMs at the GPS position or selected point.
 
 ```
    ENAIRE servAIS        aviationweather.gov        AEMET OpenData
- (zonas UAS, NOTAM,        (METAR / TAF)          (avisos, estación,
-   espacio aéreo)                                  predicción horaria)
+  (UAS zones, NOTAMs,       (METAR / TAF)         (warnings, station,
+      airspace)                                     hourly forecast)
          │                       │                        │
-         └──────────── HTTPS saliente (443) ──────────────┘
+         └───────────── Outbound HTTPS (443) ─────────────┘
                                  ▼
                    ┌──────────────────────────┐
-                   │     Plugin AeroZona      │ ◄── Posición / centro del mapa
-                   │  caché local de 7 días   │ ◄── Elevación DTED de ATAK
+                   │     AeroZona Plugin      │ ◄── Position / map center
+                   │    7-day local cache     │ ◄── ATAK DTED elevation
                    └──────────────────────────┘
                                  ▼
-             Mapa de ATAK · «Está en:» · Plan de vuelo UAS
+              ATAK Map · "Está en:" · UAS Flight Plan
 ```
 
 ---
 
-## 📦 Distribución
+## 📦 Distribution
 
-AeroZona se distribuye **solo como APK firmado por tak.gov** (firma de plugins de terceros), por canal oficial. Carga en el ATAK-CIV 5.8 oficial de Play Store o de tak.gov.
+AeroZona is distributed **only as a tak.gov-signed APK** (third-party plugin signing) via the official channel. It loads on the official ATAK-CIV 5.8 from the Play Store or tak.gov.
 
-| Versión | Fichero | ATAK |
+| Version | File | ATAK |
 | :--- | :--- | :--- |
-| **1.0.6** | `ATAK-Plugin-AeroZona-1.0.6--5.8.0-civ-release.apk` | ATAK-CIV 5.8 |
+| **1.3.0** | [`ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.3.0/ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk) | ATAK-CIV 5.8 |
 
-Instalación: instale el APK y cárguelo en el **Administrador de complementos** de ATAK. El manual de usuario va dentro del plugin: *Ajustes → Preferencias de herramientas → AeroZona*.
+All versions: [Releases](https://github.com/carlosgt91/aerozona/releases).
 
----
+> **ATAK 5.9:** this version does not load on ATAK 5.9. The next release will also be published for ATAK 5.9.
 
-## 🎯 Capacidades
-
-### 1. Zonas geográficas de UAS (RD 517/2024)
-* Las zonas publicadas por **ENAIRE**, en sus tres agrupaciones: Infraestructuras, Aero y Urbano.
-* Colores: **rojo** (prohibido), **naranja** (autorización o coordinación previa), **amarillo** (condiciones operacionales) y **verde** (sin restricciones específicas).
-* Límites verticales en metros AGL o AMSL, tal como se publican. Una sola etiqueta por zona aunque ENAIRE la publique en varios trozos.
-
-### 2. NOTAM UAS
-* Avisos de ENAIRE para operaciones de UAS, actualizados cada 30 minutos.
-* **Magenta** (actividad UAS), **rojo** (restricción de área) y **violeta** (otros avisos). Los horarios diarios se detallan en el texto del aviso.
-
-### 3. Espacio aéreo con frecuencias
-* CTR, ATZ/FIZ, zonas P, R y D, TRA/TSA, RMZ/TMZ y zonas deportivas ENR 5.5.
-* Ficha de cada zona con clase, límites verticales, servicio ATS y **frecuencias de radio** (canal de 8,33 kHz cuando existe).
-
-### 4. Meteorología aeronáutica y AEMET
-* **METAR/TAF** con distintivos por categoría de vuelo: VFR, MVFR, IFR y LIFR; visibilidad en km y QNH en hPa.
-* **AEMET OpenData** (botón «Meteo», con clave personal y gratuita): avisos **Meteoalerta** de la posición, estación más cercana (hasta 60 km) y predicción horaria municipal a 12 horas. Rachas de 36 km/h o más, señaladas con ⚠.
-
-### 5. Plan de vuelo UAS
-* Despegue por GPS o sobre el mapa, área en círculo o polígono, alturas de 30, 60, 90 y 120 m AGL.
-* **«Calcular techo»**: cota máxima del terreno + altura de vuelo, redondeado a los 100 ft siguientes. **«Techo asignado»**: margen disponible. **«Islas»**: relieve que supera el techo, en rojo (requiere DTED; sin elevación, lo dice y no calcula).
-* Accesos a ENAIRE Drones, ENAIRE Planea y AESA, y **resumen de la operación** listo para pegar en ENAIRE Planea.
-
-### 6. Funciona sin cobertura
-* Todo lo descargado se conserva **7 días** en el dispositivo. Sin red, trabaja con la caché y avisa de qué fuentes no ha podido actualizar.
+Installation: install the APK and load it in ATAK's **Plugin Manager**. The user manual is included inside the plugin: *Settings → Tool Preferences → AeroZona*.
 
 ---
 
-## 🔒 Seguridad y comunicaciones
+## 🎯 Capabilities
 
-| Destino | Puerto | Sentido | Uso |
+### 1. UAS Geographical Zones (RD 517/2024)
+* Zones published by **ENAIRE**, across its three categories: Infrastructure, Aero, and Urban.
+* Colors: **red** (prohibited), **orange** (prior authorization or coordination), **yellow** (operational conditions), and **green** (no specific restrictions).
+* Vertical limits in meters AGL or AMSL, as published. A single label per zone even when ENAIRE publishes it in multiple segments.
+
+### 2. UAS NOTAMs
+* ENAIRE notices for UAS operations, updated every 30 minutes.
+* **Magenta** (UAS activity), **red** (area restriction), and **violet** (other notices). Daily schedules are detailed in the notice text.
+
+### 3. Airspace with Frequencies
+* CTR, ATZ/FIZ, P, R, and D zones, TRA/TSA, RMZ/TMZ, and ENR 5.5 sporting areas.
+* Detail sheet for each zone with class, vertical limits, ATS service, and **radio frequencies** (8.33 kHz channel when available).
+
+### 4. Aviation Weather and AEMET
+* **METAR/TAF** with flight category badges: VFR, MVFR, IFR, and LIFR; visibility in km and QNH in hPa.
+* **AEMET OpenData** ("Meteo" button, with a free personal API key): **Meteoalerta** warnings for the position, nearest station (up to 60 km), and 12-hour municipal hourly forecast. Gusts of 36 km/h or more are flagged with ⚠.
+
+### 5. UAS Flight Plan
+* Takeoff via GPS or on the map, circular or polygonal area, heights of 30, 60, 90, and 120 m AGL.
+* **"Calculate ceiling"**: maximum terrain elevation + flight height, rounded up to the next 100 ft. **"Assigned ceiling"**: available margin. **"Islands"**: terrain exceeding the ceiling, shown in red (requires DTED; without elevation data, it notifies and does not calculate).
+* Shortcuts to ENAIRE Drones, ENAIRE Planea, and AESA, plus an **operation summary** ready to paste into ENAIRE Planea.
+
+### 6. Mission Filter (RD 517/2024)
+* Specify the **drone category** (A1, A2, A3, or Specific) and the planner height.
+* Hides only what cannot apply to the operation: indoor flight or zones whose floor is above the planned height. A3 in an urban zone is shown in red, except for non-EASA operations.
+* Each zone's detail sheet shows the **"For this mission"** list (Arts. 39–43).
+
+### 7. Alert Geofences
+* From a zone's detail sheet or the takeoff point: **"Keep out"** alerts on any item entering; **"Stay in"** alerts when the monitored item (e.g., the drone) exits.
+* Alerts are local to the phone only, do not stop the drone, and are a snapshot copy: *Settings → Geofences* flags those that no longer match the published zone.
+
+### 8. Offline Operation
+* All downloaded data is retained for **7 days** on the device. Without network access, it operates from the cache and indicates which sources could not be updated.
+
+---
+
+## 🔒 Security and Communications
+
+| Destination | Port | Direction | Purpose |
 | :--- | :--- | :--- | :--- |
-| `servais.enaire.es` | `443` (HTTPS) | Solo saliente | Zonas UAS, NOTAM UAS y espacio aéreo |
-| `aviationweather.gov` | `443` (HTTPS) | Solo saliente | METAR y TAF |
-| `opendata.aemet.es` | `443` (HTTPS) | Solo saliente | AEMET, solo con la clave del usuario |
+| `servais.enaire.es` | `443` (HTTPS) | Outbound only | UAS zones, UAS NOTAMs, and airspace |
+| `aviationweather.gov` | `443` (HTTPS) | Outbound only | METAR and TAF |
+| `opendata.aemet.es` | `443` (HTTPS) | Outbound only | AEMET, only with the user's key |
 
-* **Sin puertos a la escucha** ni conexiones entrantes; no envía nada al TAK Server.
-* **Sin telemetría:** no transmite la posición ni identificadores del dispositivo. Solo envía la zona de mapa consultada (ENAIRE, aviationweather.gov) y el código del municipio más cercano (AEMET).
+* **No listening ports** or inbound connections; sends nothing to the TAK Server.
+* **No telemetry:** does not transmit device position or identifiers. Only sends the queried map area (ENAIRE, aviationweather.gov) and the nearest municipality code (AEMET).
 
 ---
 
-## 🗂️ Fuentes de datos
+## 🗂️ Data Sources
 
-| Fuente | Datos | Titularidad |
+| Source | Data | Ownership |
 | :--- | :--- | :--- |
-| **ENAIRE servAIS** | Zonas UAS, NOTAM UAS, espacio aéreo | ENAIRE es el titular de los derechos de estos datos |
-| **aviationweather.gov** | METAR y TAF | NOAA / NWS |
-| **AEMET OpenData** | Avisos, observación y predicción | Información elaborada por la Agencia Estatal de Meteorología (© AEMET) |
-| **Wikidata** | Municipios y códigos geográficos | CC0 |
+| **ENAIRE servAIS** | UAS zones, UAS NOTAMs, airspace | ENAIRE holds the rights to this data |
+| **aviationweather.gov** | METAR and TAF | NOAA / NWS |
+| **AEMET OpenData** | Warnings, observations, and forecasts | Information prepared by the Agencia Estatal de Meteorología (© AEMET) |
+| **Wikidata** | Municipalities and geographical codes | CC0 |
 
-> ⚠️ **Uso consultivo.** AeroZona no es una fuente oficial, no constituye una autorización de vuelo ni sustituye la comprobación reglamentaria. Antes de volar, consulte siempre **AIP España**, **ENAIRE Drones**, **Ícaro XXI** (NOTAM oficiales) y **AESA**.
-
----
-
-## 🗺️ Próximamente (1.1)
-
-- Frecuencias de aeródromo del **AIP AD 2.18** donde ENAIRE no las publica (p. ej. Zaragoza).
-- **Filtro por misión** (RD 517/2024): ver solo las zonas que afectan a la operación prevista.
-- **Geovallas** sobre zonas UAS, espacio aéreo y NOTAM que sobreviven al reinicio.
+> ⚠️ **Advisory use only.** AeroZona is not an official source, does not constitute flight authorization, and does not replace regulatory checks. Before flying, always consult **AIP España**, **ENAIRE Drones**, **Ícaro XXI** (official NOTAMs), and **AESA**.
 
 ---
 
-## 🛠️ Desarrollo
+## 🛠️ Development
 
-### Requisitos
+### Requirements
 * Java 17 (OpenJDK / Temurin)
 * Android SDK (API 34–36, Build Tools 34.0.0+)
-* SDK de ATAK-CIV 5.8.0 (de tak.gov; nunca se incluye en el repositorio)
+* ATAK-CIV 5.8.0 SDK (from tak.gov; never included in the repository)
 
-### Compilación local
-1. Indique el SDK en `local.properties` (véase `template.local.properties`):
+### Local Build
+1. Set the SDK path in `local.properties` (see `template.local.properties`):
    ```properties
-   sdk.path=/ruta/a/ATAK-CIV-5.8.0.7-SDK
+   sdk.path=/path/to/ATAK-CIV-5.8.0.7-SDK
    ```
-2. Compile:
+2. Build:
    ```bash
    ./gradlew assembleCivDebug
    ./gradlew assembleCivRelease -PbuildManual
    ```
 
-La compilación local sirve **solo para desarrollar y probar**. Toda versión distribuida se compila y firma en **tak.gov**.
+Local builds are **for development and testing only**. All distributed releases are built and signed on **tak.gov**.
 
 ---
 
-## 📄 Licencia y créditos
+## 📄 License and Credits
 
-* **[AGPL-3.0-or-later](LICENSE)**, con un permiso adicional para el software TAK ([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)).
-* Basado en [AirAware](https://github.com/takwerx/air-aware) de TAKWERX (Copyright © 2026 Andreas Johansson), del que conserva la estructura (paneles, planificador y línea «Está en:»). Todo lo que depende del país se ha rehecho para España, y las capas de EE. UU. (FAA, LAANC, TFR) están desactivadas. AeroZona no está afiliado a TAKWERX ni avalado por TAKWERX.
-* Los archivos del plugintemplate del SDK siguen bajo la licencia del TAK Product Center.
-* Los datos aeronáuticos y meteorológicos pertenecen a sus organismos titulares (ENAIRE, AEMET).
+* **[AGPL-3.0-or-later](LICENSE)**, with an additional permission for TAK software ([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)).
+* Based on [AirAware](https://github.com/takwerx/air-aware) by TAKWERX (Copyright © 2026 Andreas Johansson), retaining its structure (panes, planner, and the "Está en:" line). Everything country-specific has been rebuilt for Spain, and since 1.3.0 all US code and resources (FAA, LAANC, TFR) have been removed. AeroZona is not affiliated with or endorsed by TAKWERX.
+* SDK plugintemplate files remain under the TAK Product Center license.
+* Aeronautical and meteorological data belong to their respective owning agencies (ENAIRE, AEMET).
 
 ---
 
 <div align="center">
-  <sub>Mantenido por <b><a href="https://github.com/carlosgt91">carlosgt91</a></b> · ATAK-CIV 5.8</sub>
+  <sub>Maintained by <b><a href="https://github.com/carlosgt91">carlosgt91</a></b> · ATAK-CIV 5.8</sub>
 </div>
