@@ -48,7 +48,7 @@ AeroZona is distributed **only as a tak.gov-signed APK** (third-party plugin sig
 
 | Version | File | ATAK |
 | :--- | :--- | :--- |
-| **1.3.0** | [`ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.3.0/ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk) | ATAK-CIV 5.8 |
+| **1.3.0** | [`ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.3.1/ATAK-Plugin-AeroZona-1.3.1--5.8.0-civ-release.apk) | ATAK-CIV 5.8 |
 
 All versions: [Releases](https://github.com/carlosgt91/aerozona/releases).
 
