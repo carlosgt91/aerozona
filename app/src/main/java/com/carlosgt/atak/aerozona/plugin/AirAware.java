@@ -84,6 +84,7 @@ public class AirAware implements IPlugin {
     public void onStart() {
         if (uiService == null)
             return;
+        com.carlosgt.atak.aerozona.FenceWatch.onPluginStart();
         mapView = MapView.getMapView();
         if (mapView != null) {
             manager = new ZoneManager(mapView, pluginContext);
@@ -137,7 +138,9 @@ public class AirAware implements IPlugin {
             manager = null;
         }
         if (planPane != null) {
-            planPane.onPaneClosed();
+            // onClosed, not onPaneClosed: the plugin is going away, so the area
+            // picker and the take-off marker's map listeners go with it.
+            planPane.onClosed();
             planPane = null;
         }
         if (planOverlay != null) {
@@ -160,6 +163,8 @@ public class AirAware implements IPlugin {
             }
             uiService.removeToolbarItem(toolbarItem);
         }
+        if (paneUi != null)
+            paneUi.dispose();
         paneUi = null;
     }
 

@@ -96,7 +96,7 @@ public class ZoneManager {
 
     private Listener listener;
     private boolean started;
-    private final Set<String> layersOff = new LinkedHashSet<>();
+    private final Set<String> layersOff = new java.util.concurrent.CopyOnWriteArraySet<>(); // read by the loader thread
 
     private volatile long labelBarM = 10000L;
     private volatile boolean labelsHidden;
@@ -125,7 +125,7 @@ public class ZoneManager {
     private volatile boolean airspaceCapped;
     private volatile long airspaceBarM = 100000L;
     private volatile boolean airspaceHidden;
-    private final Set<String> classesOff = new LinkedHashSet<>();
+    private final Set<String> classesOff = new java.util.concurrent.CopyOnWriteArraySet<>(); // read by the loader thread
 
     public ZoneManager(MapView mapView, Context pluginContext) {
         this.mapView = mapView;

@@ -55,6 +55,18 @@ public final class FenceWatch {
                 android.content.Context.MODE_PRIVATE);
     }
 
+    /** Prefix of the id stored for a fence made from the flight plan's area. */
+    static final String PLAN_ID = "plan:";
+
+    /**
+     * A fence made from the flight plan's area. There is no ENAIRE zone behind it to go
+     * stale, but it is listed with the others and reported if ATAK stops watching it.
+     */
+    public static void stampPlan(MapView mapView, MapItem item) {
+        zones(mapView).edit().putString(item.getUID(), PLAN_ID + item.getUID() + "\n0\n")
+                .apply();
+    }
+
     public static void stamp(MapView mapView, MapItem item, Airspace a) {
         zones(mapView).edit().putString(item.getUID(), a.id + '\n' + a.validToMs + '\n'
                 + ZoneRing.fingerprint(a)).apply();
@@ -75,9 +87,11 @@ public final class FenceWatch {
             if (item == null || v.length < 3)
                 continue;
             final String title = item.getMetaString("callsign", item.getMetaString("title", v[0]));
-            out.add(new Watched(item.getUID(), title, v[0],
-                    watched(item.getUID()) ? zoneState(v[0], v[2], v[1], loaded, nowMs)
-                            : State.OFF));
+            final boolean on = watched(item.getUID());
+            final State state = !on ? State.OFF
+                    : v[0].startsWith(PLAN_ID) ? State.CURRENT
+                    : zoneState(v[0], v[2], v[1], loaded, nowMs);
+            out.add(new Watched(item.getUID(), title, v[0], state));
         }
         return out;
     }
@@ -105,6 +119,15 @@ public final class FenceWatch {
 
     private static long started;
     private static final long SETTLE_MS = 120_000L;
+
+    /**
+     * Starts the settle window when the plugin starts. Counting from the first fence
+     * checked instead gave every fence made later a two-minute pass, and a reload kept
+     * the old start.
+     */
+    public static void onPluginStart() {
+        started = android.os.SystemClock.elapsedRealtime();
+    }
 
     static State zoneState(String id, String print, String until, List<Airspace> loaded,
             long nowMs) {

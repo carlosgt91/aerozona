@@ -67,6 +67,8 @@ public final class ZoneFence {
             shape.setMetaBoolean("archive", true);
             if (from != null)
                 FenceWatch.stamp(mapView, shape, from);
+            else
+                FenceWatch.stampPlan(mapView, shape);
             if (shape.getGroup() == null)
                 group.addItem(shape);
             shape.persist(mapView.getMapEventDispatcher(), null, ZoneFence.class);

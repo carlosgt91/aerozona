@@ -962,6 +962,11 @@ public class ZonePane implements ZoneManager.Listener {
             java.util.concurrent.Executors.newSingleThreadExecutor(
                     new com.carlosgt.atak.aerozona.net.Workers("weather"));
 
+    /** The plugin is stopping: no weather request outlives it. */
+    public void dispose() {
+        weatherWorker.shutdownNow();
+    }
+
     /**
      * AEMET weather for the point the pane measures from, on the details page.
      *
