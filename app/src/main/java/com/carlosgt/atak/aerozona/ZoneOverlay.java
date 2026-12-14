@@ -539,15 +539,29 @@ public class ZoneOverlay {
             if (store == null)
                 return;
             boolean locked = false;
+            final Map<String, Long> fresh = new HashMap<>();
+            boolean done = false;
             try {
-                // One content-changed notification at the end instead of one per insert.
+                // In batches: the modify lock blocks the renderer, and holding it for the whole
+                // rewrite froze the map for most of a second (822 ms measured). New sets are born
+                // hidden and the old ones stay on the map until the last step, so letting the
+                // renderer in between batches shows nothing half-written.
                 store.acquireModifyLock(true);
                 locked = true;
                 final List<Long> old = existingSets();
-                final Map<String, Long> fresh = new HashMap<>();
                 fidsByNotam.clear();
                 labelFids.clear();
+                int inBatch = 0;
                 for (Drawn d : drawn) {
+                    if (inBatch == WRITE_BATCH) {
+                        store.releaseModifyLock();
+                        locked = false;
+                        Thread.yield();
+                        store.acquireModifyLock(true);
+                        locked = true;
+                        inBatch = 0;
+                    }
+                    inBatch++;
                     // Labels live in a set of their own, per type. Hiding a feature does
                     // not stop ATAK drawing its label -- measured: the label points read
                     // visible=0 in the store and the names stayed on the map a minute
@@ -580,6 +594,7 @@ public class ZoneOverlay {
                 }
                 setIds.clear();
                 setIds.putAll(fresh);
+                done = true; // from here the new sets are the picture
                 // Once, after every set exists, rather than per set as they are made.
                 pushVisibilityLocked();
                 count = countFeatures();
@@ -587,11 +602,29 @@ public class ZoneOverlay {
             } catch (Exception e) {
                 Log.w(TAG, "rewrite failed", e);
             } finally {
+                if (!done) {
+                    // Half a picture must not stay behind, hidden, to be found by the next
+                    // rewrite as an "old" set: drop what this one made and keep the last one.
+                    lastWriteSignature = 0L;
+                    try {
+                        if (!locked) {
+                            store.acquireModifyLock(true);
+                            locked = true;
+                        }
+                        for (Long id : fresh.values())
+                            store.deleteFeatureSet(id);
+                    } catch (Exception e) {
+                        Log.w(TAG, "dropping a half-written rewrite failed", e);
+                    }
+                }
                 if (locked)
                     store.releaseModifyLock();
             }
         }
     }
+
+    /** Features written per hold of the store's modify lock (see {@link #rewrite}). */
+    static final int WRITE_BATCH = 250;
 
     private long newSet(String key, String name) throws Exception {
         // Double.MAX_VALUE, 0d is the SDK's own idiom for "no resolution gate":
