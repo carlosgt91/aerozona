@@ -899,6 +899,29 @@ public class ZonePane implements ZoneManager.Listener {
 
     // ---- details ----
 
+    private com.carlosgt.atak.aerozona.Ad218 ad218;
+
+    /** AD 2.18 from the assets, read once (about 30 KB); empty if it cannot be read. */
+    private com.carlosgt.atak.aerozona.Ad218 ad218() {
+        if (ad218 == null) {
+            java.io.InputStream in = null;
+            try {
+                in = pluginContext.getAssets().open("ad218.csv");
+                ad218 = com.carlosgt.atak.aerozona.Ad218.read(in);
+            } catch (Exception e) {
+                android.util.Log.w("ZonePane", "AD 2.18 table not readable", e);
+                ad218 = com.carlosgt.atak.aerozona.Ad218.empty();
+            } finally {
+                if (in != null)
+                    try {
+                        in.close();
+                    } catch (java.io.IOException ignored) {
+                    }
+            }
+        }
+        return ad218;
+    }
+
     /** A station's observation, on the same details page a restriction uses. */
     public void showAirfield(final Metar m) {
         if (root == null || m == null)
@@ -930,6 +953,11 @@ public class ZonePane implements ZoneManager.Listener {
         b.append("\n\n").append(m.taf.isEmpty()
                 ? Lang.t("Sin TAF para este aeródromo.", "No TAF for this aerodrome.")
                 : MetarFeed.tafLines(m.taf));
+        final String freqs = ad218().block(m.icao);
+        if (!freqs.isEmpty())
+            b.append("\n\n").append(freqs).append(Lang.t(
+                    "\nFuente: ENAIRE (AIP), titular de los derechos. Consulta: la oficial es el AIP.",
+                    "\nSource: ENAIRE (AIP), the rights holder. For reference: the AIP is official."));
         b.append("\n\n").append(Lang.t(
                 "Fuente: aviationweather.gov (NOAA), con datos de AEMET. Consulta: la"
                         + " información oficial para el vuelo es la de AEMET.",
@@ -1061,6 +1089,9 @@ public class ZonePane implements ZoneManager.Listener {
                     .append(' ').append(a.frequency).append('\n');
         if (!a.workHours.isEmpty())
             b.append(Lang.t("Horario: ", "Hours: ")).append(a.workHours).append('\n');
+        final String icao = ad218().icaoIn(a.ident, a.name);
+        if (icao != null)
+            b.append('\n').append(ad218().block(icao)).append('\n');
         if (!a.message.isEmpty())
             b.append('\n').append(a.message).append('\n');
         b.append('\n').append(Lang.t(
