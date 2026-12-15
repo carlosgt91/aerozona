@@ -171,29 +171,37 @@ pero no se computa; verifique siempre el horario concreto antes del vuelo.
 #tak-slide[
 = Helipuertos y vuelo libre
 
-- Helipuertos y emplazamientos de parapente, paramotor y vuelo sin motor que
-  ENAIRE publica en el AIP.
-- Al tocarlos: uso, horario, contacto y, cuando se publica, cómo coordinar un
-  vuelo con dron en las inmediaciones y con cuánta antelación.
-- Todo el país se descarga a la vez y se renueva cada 7 días.
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/helipuerto.jpg", width: 100%)
+][
+  - Helipuertos y emplazamientos de parapente, paramotor y vuelo sin motor que
+    ENAIRE publica en el AIP.
+  - Al tocarlos: uso, horario, contacto y, cuando se publica, cómo coordinar un
+    vuelo con dron en las inmediaciones y con cuánta antelación.
+  - Todo el país se descarga a la vez y se renueva cada 7 días.
 
-*Importante:* puede haber helisuperficies eventuales y lugares de vuelo libre que
-ENAIRE no publica.
+  *Importante:* puede haber helisuperficies eventuales y lugares de vuelo libre que
+  ENAIRE no publica.
+]
 ]
 
 #tak-slide[
 = Obstáculos y tendidos
 
-- *Obstáculos de ENAIRE:* apoyos eléctricos, antenas, aerogeneradores, grúas y
-  chimeneas, con su altura sobre el terreno.
-- *Tendidos del IGN:* trazado de las líneas eléctricas, con color según su
-  tensión. Van dentro del complemento y no necesitan red.
-- Solo se dibujan de cerca: por defecto, con la barra de escala en 2 km o menos.
-  Bajo la flecha se eligen los tipos y la escala.
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/obstaculos.jpg", width: 100%)
+][
+  - *Obstáculos de ENAIRE:* apoyos eléctricos, antenas, aerogeneradores, grúas y
+    chimeneas, con su altura sobre el terreno.
+  - *Tendidos del IGN:* trazado de las líneas eléctricas, con color según su
+    tensión. Van dentro del complemento y no necesitan red.
+  - Solo se dibujan de cerca: por defecto, con la barra de escala en 2 km o menos.
+    Bajo la flecha se eligen los tipos y la escala.
 
-*No es un inventario completo.* Que no aparezca nada no significa que no haya
-obstáculos, y el trazado de los tendidos no incluye la altura de los cables.
-Compruébelo a la vista antes de volar.
+  *No es un inventario completo.* Que no aparezca nada no significa que no haya
+  obstáculos, y el trazado de los tendidos no incluye la altura de los cables.
+  Compruébelo a la vista antes de volar.
+]
 ]
 
 #tak-slide[
@@ -518,28 +526,36 @@ evaluated programmatically; always check the schedule before flying.
 #tak-slide[
 = Heliports and free flight
 
-- Heliports and paragliding, paramotor and gliding sites that ENAIRE publishes in
-  the AIP.
-- Tap one for its use, hours, contact and, where published, how to coordinate a
-  drone flight nearby and how much notice to give.
-- The whole country downloads at once and refreshes every 7 days.
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/helipuerto.jpg", width: 100%)
+][
+  - Heliports and paragliding, paramotor and gliding sites that ENAIRE publishes in
+    the AIP.
+  - Tap one for its use, hours, contact and, where published, how to coordinate a
+    drone flight nearby and how much notice to give.
+  - The whole country downloads at once and refreshes every 7 days.
 
-*Important:* there may be temporary helipads and free-flight sites ENAIRE does
-not publish.
+  *Important:* there may be temporary helipads and free-flight sites ENAIRE does
+  not publish.
+]
 ]
 
 #tak-slide[
 = Obstacles and power lines
 
-- *ENAIRE obstacles:* power-line supports, masts, wind turbines, cranes and
-  chimneys, with their height above the ground.
-- *IGN power lines:* the route of each line, colored by voltage. They ship inside
-  the plugin and need no network.
-- They draw only close in: by default, with the scale bar at 2 km or less. The
-  arrow on the row picks the kinds and the scale.
+#toolbox.side-by-side(columns: (6fr, 6fr))[
+  #image("az/obstaculos.jpg", width: 100%)
+][
+  - *ENAIRE obstacles:* power-line supports, masts, wind turbines, cranes and
+    chimneys, with their height above the ground.
+  - *IGN power lines:* the route of each line, colored by voltage. They ship inside
+    the plugin and need no network.
+  - They draw only close in: by default, with the scale bar at 2 km or less. The
+    arrow on the row picks the kinds and the scale.
 
-*Not a complete inventory.* Nothing shown does not mean nothing is there, and the
-routes do not include the height of the wires. Check by eye before flying.
+  *Not a complete inventory.* Nothing shown does not mean nothing is there, and the
+  routes do not include the height of the wires. Check by eye before flying.
+]
 ]
 
 #tak-slide[

@@ -76,7 +76,11 @@ Los accesos **Todas** y **Ninguna** activan o despejan la cartografía con un so
 
 **Operación sin cobertura.** Las zonas se descargan por cuadrículas de 0,25° y se conservan 7 días (ciclo AIRAC de 28 días). Una zona visualizada previamente permanece accesible sin conexión a internet.
 
+![Ficha de un helipuerto](user_manual/az/helipuerto.jpg)
+
 **Helipuertos y vuelo libre.** Helipuertos y emplazamientos de parapente, paramotor y vuelo sin motor publicados por ENAIRE en el AIP. Al tocarlos se ven el uso, el horario, el contacto y, cuando se publica, cómo coordinar un vuelo con dron en las inmediaciones. Puede haber helisuperficies eventuales y lugares de vuelo libre que ENAIRE no publica.
+
+![Obstáculos y tendidos en el mapa](user_manual/az/obstaculos.jpg)
 
 **Obstáculos y tendidos.** Apoyos eléctricos, antenas, aerogeneradores, grúas y chimeneas publicados por ENAIRE, con su altura sobre el terreno, y el trazado de las líneas eléctricas de la Base Topográfica Nacional del IGN. Solo se dibujan de cerca (por defecto, con la barra de escala en 2 km o menos); bajo la flecha se eligen los tipos y la escala. Los obstáculos se descargan para todo el país y se renuevan cada 7 días; los tendidos van dentro del complemento.
 
@@ -271,7 +275,11 @@ Five independent map layers: **UAS Zones** ("Zonas UAS"), **UAS NOTAMs** ("NOTAM
 
 **Offline caching.** Zones download in 0.25° tiles around the viewed area and are stored locally for 7 days (aligned with the 28-day AIRAC cycle). An area viewed once remains fully available without a network connection.
 
+![Heliport details](user_manual/az/helipuerto.jpg)
+
 **Heliports and free flight.** Heliports and paragliding, paramotor and gliding sites published by ENAIRE in the AIP. Tap one for its use, hours, contact and, where published, how to coordinate a drone flight nearby. There may be temporary helipads and free-flight sites ENAIRE does not publish.
+
+![Obstacles and power lines on the map](user_manual/az/obstaculos.jpg)
 
 **Obstacles and power lines.** Power-line supports, masts, wind turbines, cranes and chimneys published by ENAIRE, with their height above the ground, and the route of power lines from the IGN's Base Topográfica Nacional. They draw only close in (by default, with the scale bar at 2 km or less); the arrow on the row picks the kinds and the scale. Obstacles download for the whole country and refresh every 7 days; power lines ship inside the plugin.
 

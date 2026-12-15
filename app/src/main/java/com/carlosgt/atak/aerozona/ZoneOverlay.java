@@ -186,6 +186,14 @@ public class ZoneOverlay {
                                 if (place != null && !place.isEmpty())
                                     label = place;
                             }
+                            // A chip lies on the ground, so ATAK reads its height as 0 and
+                            // the picker listed an obstacle at "-165 ft MSL": none is right.
+                            if (item instanceof com.atakmap.android.maps.PointMapItem) {
+                                final com.atakmap.android.maps.PointMapItem p =
+                                        (com.atakmap.android.maps.PointMapItem) item;
+                                p.setPoint(new com.atakmap.coremap.maps.coords.GeoPoint(
+                                        p.getPoint().getLatitude(), p.getPoint().getLongitude()));
+                            }
                             item.setMetaString("title", label);
                             item.setMetaString("callsign", label);
                             item.setMetaString("iconUri", "asset://icons/details.png");
