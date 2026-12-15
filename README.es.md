@@ -2,14 +2,14 @@
 
 # ATAK Plugin — AeroZona
 
-[![ATAK-CIV](https://img.shields.io/badge/ATAK--CIV-5.8-blue.svg)](https://tak.gov)
+[![ATAK-CIV](https://img.shields.io/badge/ATAK--CIV-5.9-blue.svg)](https://tak.gov)
 [![Normativa](https://img.shields.io/badge/Normativa-RD%20517%2F2024-success.svg)](#1-zonas-geográficas-de-uas-rd-5172024)
 [![Fuentes](https://img.shields.io/badge/Fuentes-ENAIRE%20%7C%20AEMET%20%7C%20METAR%2FTAF-orange.svg)](#-fuentes-de-datos)
-[![Versión](https://img.shields.io/badge/Versión-v1.3.0-brightgreen.svg)](https://github.com/carlosgt91/aerozona/releases/tag/v1.3.0)
+[![Versión](https://img.shields.io/badge/Versión-v1.4.0-brightgreen.svg)](https://github.com/carlosgt91/aerozona/releases/tag/v1.4.0)
 [![Licencia](https://img.shields.io/badge/Licencia-AGPL--3.0-lightgrey.svg)](LICENSE)
 
 **Conciencia del espacio aéreo para pilotos de UAS en España, dentro de ATAK.**  
-*Zonas geográficas de UAS de ENAIRE, NOTAM UAS, espacio aéreo con frecuencias, METAR/TAF y meteorología de AEMET, con planificador de vuelo, filtro por misión y geocercas.*
+*Zonas geográficas de UAS de ENAIRE, NOTAM UAS, espacio aéreo con frecuencias, helipuertos, obstáculos y tendidos eléctricos, METAR/TAF y meteorología de AEMET, con planificador de vuelo, filtro por misión y geocercas.*
 
 ---
 
@@ -44,15 +44,16 @@ Todo se procesa en el dispositivo: no necesita TAK Server ni misiones Data Sync.
 
 ## 📦 Distribución
 
-AeroZona se distribuye **solo como APK firmado por tak.gov** (firma de plugins de terceros), por canal oficial. Carga en el ATAK-CIV 5.8 oficial de Play Store o de tak.gov.
+AeroZona se distribuye **solo como APK firmado por tak.gov** (firma de plugins de terceros), por canal oficial. Carga en el ATAK-CIV oficial de Play Store o de tak.gov.
 
 | Versión | Fichero | ATAK |
 | :--- | :--- | :--- |
-| **1.3.0** | [`ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.3.0/ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk) | ATAK-CIV 5.8 |
+| **1.4.0** | [`ATAK-Plugin-AeroZona-1.4.0--5.9.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.4.0/ATAK-Plugin-AeroZona-1.4.0--5.9.0-civ-release.apk) | ATAK-CIV 5.9 |
+| 1.3.0 | [`ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.3.0/ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk) | ATAK-CIV 5.8 |
 
 Todas las versiones: [Releases](https://github.com/carlosgt91/aerozona/releases).
 
-> **ATAK 5.9:** esta versión no carga en ATAK 5.9. La próxima se publicará también para ATAK 5.9.
+> **Elija el fichero de su versión de ATAK.** La 1.4.0 solo carga en ATAK 5.9. Quien siga en ATAK 5.8 debe usar la 1.3.0.
 
 Instalación: instale el APK y cárguelo en el **Administrador de complementos** de ATAK. El manual de usuario va dentro del plugin: *Ajustes → Preferencias de herramientas → AeroZona*.
 
@@ -72,6 +73,7 @@ Instalación: instale el APK y cárguelo en el **Administrador de complementos**
 ### 3. Espacio aéreo con frecuencias
 * CTR, ATZ/FIZ, zonas P, R y D, TRA/TSA, RMZ/TMZ y zonas deportivas ENR 5.5.
 * Ficha de cada zona con clase, límites verticales, servicio ATS y **frecuencias de radio** (canal de 8,33 kHz cuando existe).
+* Todas las frecuencias de cada aeródromo según el **AIP AD 2.18**, incluidas en el plugin con su ciclo AIRAC.
 
 ### 4. Meteorología aeronáutica y AEMET
 * **METAR/TAF** con distintivos por categoría de vuelo: VFR, MVFR, IFR y LIFR; visibilidad en km y QNH en hPa.
@@ -91,7 +93,22 @@ Instalación: instale el APK y cárguelo en el **Administrador de complementos**
 * Desde la ficha de una zona o desde el punto de despegue: **«No entrar»** avisa de cualquier elemento que entre; **«No salir»** avisa cuando sale el elemento vigilado (por ejemplo, el dron).
 * Avisan solo en el propio teléfono, no frenan al dron y son una copia: *Ajustes → Geocercas* señala las que ya no coinciden con la zona publicada.
 
-### 8. Funciona sin cobertura
+### 8. Helipuertos y vuelo libre
+* Helipuertos y emplazamientos de parapente, paramotor y vuelo sin motor publicados por ENAIRE en el AIP.
+* Ficha con uso, horario, contacto y, cuando se publica, cómo **coordinar un vuelo con dron** en las inmediaciones.
+
+### 9. Obstáculos y tendidos eléctricos
+* Apoyos eléctricos, antenas, aerogeneradores, grúas y chimeneas de ENAIRE, con su **altura sobre el terreno**.
+* Trazado de las líneas eléctricas del **IGN**, incluido en el plugin: se ve sin conexión.
+* Solo se dibujan de cerca; se eligen los tipos y la escala.
+
+> ⚠️ **No es un inventario completo.** Que no aparezca nada no significa que no haya obstáculos, y el trazado de los tendidos no incluye la altura de los cables.
+
+| Helipuerto | Obstáculos y tendidos |
+| :---: | :---: |
+| ![Ficha de un helipuerto](docs/user_manual/az/helipuerto.jpg) | ![Obstáculos con su altura y tendidos eléctricos](docs/user_manual/az/obstaculos.jpg) |
+
+### 10. Funciona sin cobertura
 * Todo lo descargado se conserva **7 días** en el dispositivo. Sin red, trabaja con la caché y avisa de qué fuentes no ha podido actualizar.
 
 ---
@@ -100,7 +117,7 @@ Instalación: instale el APK y cárguelo en el **Administrador de complementos**
 
 | Destino | Puerto | Sentido | Uso |
 | :--- | :--- | :--- | :--- |
-| `servais.enaire.es` | `443` (HTTPS) | Solo saliente | Zonas UAS, NOTAM UAS y espacio aéreo |
+| `servais.enaire.es` | `443` (HTTPS) | Solo saliente | Zonas UAS, NOTAM UAS, espacio aéreo, helipuertos, vuelo libre y obstáculos |
 | `aviationweather.gov` | `443` (HTTPS) | Solo saliente | METAR y TAF |
 | `opendata.aemet.es` | `443` (HTTPS) | Solo saliente | AEMET, solo con la clave del usuario |
 
@@ -113,9 +130,10 @@ Instalación: instale el APK y cárguelo en el **Administrador de complementos**
 
 | Fuente | Datos | Titularidad |
 | :--- | :--- | :--- |
-| **ENAIRE servAIS** | Zonas UAS, NOTAM UAS, espacio aéreo | ENAIRE es el titular de los derechos de estos datos |
+| **ENAIRE servAIS** | Zonas UAS, NOTAM UAS, espacio aéreo, frecuencias, helipuertos, vuelo libre y obstáculos | ENAIRE es el titular de los derechos de estos datos |
 | **aviationweather.gov** | METAR y TAF | NOAA / NWS |
 | **AEMET OpenData** | Avisos, observación y predicción | Información elaborada por la Agencia Estatal de Meteorología (© AEMET) |
+| **IGN** (Base Topográfica Nacional) | Trazado de líneas eléctricas | CC-BY 4.0 ign.es |
 | **Wikidata** | Municipios y códigos geográficos | CC0 |
 
 > ⚠️ **Uso consultivo.** AeroZona no es una fuente oficial, no constituye una autorización de vuelo ni sustituye la comprobación reglamentaria. Antes de volar, consulte siempre **AIP España**, **ENAIRE Drones**, **Ícaro XXI** (NOTAM oficiales) y **AESA**.
@@ -127,12 +145,13 @@ Instalación: instale el APK y cárguelo en el **Administrador de complementos**
 ### Requisitos
 * Java 17 (OpenJDK / Temurin)
 * Android SDK (API 34–36, Build Tools 34.0.0+)
-* SDK de ATAK-CIV 5.8.0 (de tak.gov; nunca se incluye en el repositorio)
+* SDK de ATAK-CIV 5.9.0 (de tak.gov; nunca se incluye en el repositorio)
 
 ### Compilación local
 1. Indique el SDK en `local.properties` (véase `template.local.properties`):
    ```properties
-   sdk.path=/ruta/a/ATAK-CIV-5.8.0.7-SDK
+   sdk.path=/ruta/a/ATAK-CIV-5.9.0.3-SDK
+   takdev.plugin=/ruta/a/ATAK-CIV-5.9.0.3-SDK/atak-gradle-takdev.jar
    ```
 2. Compile:
    ```bash
@@ -154,5 +173,5 @@ La compilación local sirve **solo para desarrollar y probar**. Toda versión di
 ---
 
 <div align="center">
-  <sub>Mantenido por <b><a href="https://github.com/carlosgt91">carlosgt91</a></b> · ATAK-CIV 5.8</sub>
+  <sub>Mantenido por <b><a href="https://github.com/carlosgt91">carlosgt91</a></b> · ATAK-CIV 5.9</sub>
 </div>

@@ -2,14 +2,14 @@
 
 # ATAK Plugin — AeroZona
 
-[![ATAK-CIV](https://img.shields.io/badge/ATAK--CIV-5.8-blue.svg)](https://tak.gov)
+[![ATAK-CIV](https://img.shields.io/badge/ATAK--CIV-5.9-blue.svg)](https://tak.gov)
 [![Regulation](https://img.shields.io/badge/Regulation-RD%20517%2F2024-success.svg)](#1-uas-geographical-zones-rd-5172024)
 [![Sources](https://img.shields.io/badge/Sources-ENAIRE%20%7C%20AEMET%20%7C%20METAR%2FTAF-orange.svg)](#-data-sources)
-[![Version](https://img.shields.io/badge/Version-v1.3.0-brightgreen.svg)](https://github.com/carlosgt91/aerozona/releases/tag/v1.3.0)
+[![Version](https://img.shields.io/badge/Version-v1.4.0-brightgreen.svg)](https://github.com/carlosgt91/aerozona/releases/tag/v1.4.0)
 [![License](https://img.shields.io/badge/License-AGPL--3.0-lightgrey.svg)](LICENSE)
 
 **Airspace awareness for UAS pilots in Spain, inside ATAK.**  
-*ENAIRE UAS geographical zones, UAS NOTAMs, airspace with frequencies, METAR/TAF and AEMET weather, with flight planner, mission filter, and geofences.*
+*ENAIRE UAS geographical zones, UAS NOTAMs, airspace with frequencies, heliports, obstacles and power lines, METAR/TAF and AEMET weather, with flight planner, mission filter, and geofences.*
 
 ---
 
@@ -44,15 +44,16 @@ Everything is processed on-device: no TAK Server or Data Sync missions required.
 
 ## 📦 Distribution
 
-AeroZona is distributed **only as a tak.gov-signed APK** (third-party plugin signing) via the official channel. It loads on the official ATAK-CIV 5.8 from the Play Store or tak.gov.
+AeroZona is distributed **only as a tak.gov-signed APK** (third-party plugin signing) via the official channel. It loads on the official ATAK-CIV from the Play Store or tak.gov.
 
 | Version | File | ATAK |
 | :--- | :--- | :--- |
-| **1.3.0** | [`ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.3.1/ATAK-Plugin-AeroZona-1.3.1--5.8.0-civ-release.apk) | ATAK-CIV 5.8 |
+| **1.4.0** | [`ATAK-Plugin-AeroZona-1.4.0--5.9.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.4.0/ATAK-Plugin-AeroZona-1.4.0--5.9.0-civ-release.apk) | ATAK-CIV 5.9 |
+| 1.3.0 | [`ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk`](https://github.com/carlosgt91/aerozona/releases/download/v1.3.0/ATAK-Plugin-AeroZona-1.3.0--5.8.0-civ-release.apk) | ATAK-CIV 5.8 |
 
 All versions: [Releases](https://github.com/carlosgt91/aerozona/releases).
 
-> **ATAK 5.9:** this version does not load on ATAK 5.9. The next release will also be published for ATAK 5.9.
+> **Pick the file for your ATAK version.** 1.4.0 loads only on ATAK 5.9. If you are still on ATAK 5.8, use 1.3.0.
 
 Installation: install the APK and load it in ATAK's **Plugin Manager**. The user manual is included inside the plugin: *Settings → Tool Preferences → AeroZona*.
 
@@ -72,6 +73,7 @@ Installation: install the APK and load it in ATAK's **Plugin Manager**. The user
 ### 3. Airspace with Frequencies
 * CTR, ATZ/FIZ, P, R, and D zones, TRA/TSA, RMZ/TMZ, and ENR 5.5 sporting areas.
 * Detail sheet for each zone with class, vertical limits, ATS service, and **radio frequencies** (8.33 kHz channel when available).
+* Every frequency of each aerodrome from **AIP AD 2.18**, shipped in the plugin with its AIRAC cycle.
 
 ### 4. Aviation Weather and AEMET
 * **METAR/TAF** with flight category badges: VFR, MVFR, IFR, and LIFR; visibility in km and QNH in hPa.
@@ -91,7 +93,22 @@ Installation: install the APK and load it in ATAK's **Plugin Manager**. The user
 * From a zone's detail sheet or the takeoff point: **"Keep out"** alerts on any item entering; **"Stay in"** alerts when the monitored item (e.g., the drone) exits.
 * Alerts are local to the phone only, do not stop the drone, and are a snapshot copy: *Settings → Geofences* flags those that no longer match the published zone.
 
-### 8. Offline Operation
+### 8. Heliports and Free Flight
+* Heliports and paragliding, paramotor and gliding sites published by ENAIRE in the AIP.
+* Detail sheet with use, hours, contact and, when published, how to **coordinate a drone flight** nearby.
+
+### 9. Obstacles and Power Lines
+* Power-line supports, masts, wind turbines, cranes and chimneys from ENAIRE, with their **height above ground**.
+* Route of the power lines from the **IGN**, shipped in the plugin: visible offline.
+* Drawn close in only; types and scale are selectable.
+
+> ⚠️ **Not a complete inventory.** Nothing on the map does not mean there are no obstacles, and power-line routes do not include cable height.
+
+| Heliport | Obstacles and power lines |
+| :---: | :---: |
+| ![Heliport detail sheet](docs/user_manual/az/helipuerto.jpg) | ![Obstacles with height and power lines](docs/user_manual/az/obstaculos.jpg) |
+
+### 10. Offline Operation
 * All downloaded data is retained for **7 days** on the device. Without network access, it operates from the cache and indicates which sources could not be updated.
 
 ---
@@ -100,7 +117,7 @@ Installation: install the APK and load it in ATAK's **Plugin Manager**. The user
 
 | Destination | Port | Direction | Purpose |
 | :--- | :--- | :--- | :--- |
-| `servais.enaire.es` | `443` (HTTPS) | Outbound only | UAS zones, UAS NOTAMs, and airspace |
+| `servais.enaire.es` | `443` (HTTPS) | Outbound only | UAS zones, UAS NOTAMs, airspace, heliports, free flight, and obstacles |
 | `aviationweather.gov` | `443` (HTTPS) | Outbound only | METAR and TAF |
 | `opendata.aemet.es` | `443` (HTTPS) | Outbound only | AEMET, only with the user's key |
 
@@ -113,9 +130,10 @@ Installation: install the APK and load it in ATAK's **Plugin Manager**. The user
 
 | Source | Data | Ownership |
 | :--- | :--- | :--- |
-| **ENAIRE servAIS** | UAS zones, UAS NOTAMs, airspace | ENAIRE holds the rights to this data |
+| **ENAIRE servAIS** | UAS zones, UAS NOTAMs, airspace, frequencies, heliports, free flight, and obstacles | ENAIRE holds the rights to this data |
 | **aviationweather.gov** | METAR and TAF | NOAA / NWS |
 | **AEMET OpenData** | Warnings, observations, and forecasts | Information prepared by the Agencia Estatal de Meteorología (© AEMET) |
+| **IGN** (Base Topográfica Nacional) | Power-line routes | CC-BY 4.0 ign.es |
 | **Wikidata** | Municipalities and geographical codes | CC0 |
 
 > ⚠️ **Advisory use only.** AeroZona is not an official source, does not constitute flight authorization, and does not replace regulatory checks. Before flying, always consult **AIP España**, **ENAIRE Drones**, **Ícaro XXI** (official NOTAMs), and **AESA**.
@@ -127,12 +145,13 @@ Installation: install the APK and load it in ATAK's **Plugin Manager**. The user
 ### Requirements
 * Java 17 (OpenJDK / Temurin)
 * Android SDK (API 34–36, Build Tools 34.0.0+)
-* ATAK-CIV 5.8.0 SDK (from tak.gov; never included in the repository)
+* ATAK-CIV 5.9.0 SDK (from tak.gov; never included in the repository)
 
 ### Local Build
 1. Set the SDK path in `local.properties` (see `template.local.properties`):
    ```properties
-   sdk.path=/path/to/ATAK-CIV-5.8.0.7-SDK
+   sdk.path=/path/to/ATAK-CIV-5.9.0.3-SDK
+   takdev.plugin=/path/to/ATAK-CIV-5.9.0.3-SDK/atak-gradle-takdev.jar
    ```
 2. Build:
    ```bash
@@ -154,5 +173,5 @@ Local builds are **for development and testing only**. All distributed releases 
 ---
 
 <div align="center">
-  <sub>Maintained by <b><a href="https://github.com/carlosgt91">carlosgt91</a></b> · ATAK-CIV 5.8</sub>
+  <sub>Maintained by <b><a href="https://github.com/carlosgt91">carlosgt91</a></b> · ATAK-CIV 5.9</sub>
 </div>

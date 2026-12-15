@@ -439,7 +439,7 @@ Without network the plugin keeps working on what the device holds and says so.
 _________________________________________________________________
 EQUIPMENT REQUIRED
 
-  Device                    Android device running ATAK-CIV 5.8.0.
+  Device                    Android device running ATAK-CIV 5.9.0.
   Connectivity              Network access for initial tile and restriction
                             downloads; operates offline for 7 days thereafter.
   Elevation (DTED)          The flight planner uses DTED elevation data loaded in
@@ -456,7 +456,7 @@ the elevation data loaded in ATAK.
 _________________________________________________________________
 COMPILATION
 
-A standalone Gradle project built against the ATAK-CIV 5.8.0 SDK, scaffolded from the SDK's plugintemplate sample.
+A standalone Gradle project built against the ATAK-CIV 5.9.0 SDK, scaffolded from the SDK's plugintemplate sample.
 
   ./gradlew assembleCivDebug
   ./gradlew assembleCivRelease -PbuildManual
