@@ -1,6 +1,6 @@
 # Guía de usuario de AeroZona / AeroZona User Guide
 
-**Version 1.3.1 · Guía de usuario / User Guide**
+**Version 1.4.0 · Guía de usuario / User Guide**
 
 AeroZona se distribuye solo como APK firmado por tak.gov, por canal oficial. Instálelo y cárguelo en el Administrador de complementos de ATAK. / AeroZona ships only as the tak.gov-signed APK through official channels; install it and load it in ATAK's Plugins manager.
 
@@ -70,11 +70,17 @@ Diseñado para pilotos civiles de drones (UAS). Las zonas deportivas se muestran
 
 ![Capas cartográficas en ATAK](user_manual/az/mapa.jpg)
 
-Tres capas cartográficas independientes: **Zonas UAS**, **NOTAM UAS** y **Espacio aéreo**. Cada una dispone de conmutador propio y opciones bajo la flecha.
+Cinco capas cartográficas independientes: **Zonas UAS**, **NOTAM UAS**, **Espacio aéreo**, **Helipuertos y vuelo libre** y **Obstáculos y tendidos**. Cada una dispone de conmutador propio y opciones bajo la flecha.
 
 Los accesos **Todas** y **Ninguna** activan o despejan la cartografía con un solo toque.
 
 **Operación sin cobertura.** Las zonas se descargan por cuadrículas de 0,25° y se conservan 7 días (ciclo AIRAC de 28 días). Una zona visualizada previamente permanece accesible sin conexión a internet.
+
+**Helipuertos y vuelo libre.** Helipuertos y emplazamientos de parapente, paramotor y vuelo sin motor publicados por ENAIRE en el AIP. Al tocarlos se ven el uso, el horario, el contacto y, cuando se publica, cómo coordinar un vuelo con dron en las inmediaciones. Puede haber helisuperficies eventuales y lugares de vuelo libre que ENAIRE no publica.
+
+**Obstáculos y tendidos.** Apoyos eléctricos, antenas, aerogeneradores, grúas y chimeneas publicados por ENAIRE, con su altura sobre el terreno, y el trazado de las líneas eléctricas de la Base Topográfica Nacional del IGN. Solo se dibujan de cerca (por defecto, con la barra de escala en 2 km o menos); bajo la flecha se eligen los tipos y la escala. Los obstáculos se descargan para todo el país y se renuevan cada 7 días; los tendidos van dentro del complemento.
+
+> **No es un inventario completo.** Que no aparezca nada no significa que no haya obstáculos, y el trazado de los tendidos no incluye la altura de los cables. Compruébelo a la vista antes de volar.
 
 ---
 
@@ -127,7 +133,7 @@ Toque cualquier zona para ver su ficha técnica: clase, límites superior e infe
 
 Cuando se dispone de frecuencia, se detalla la frecuencia de sintonía y su correspondiente canal de 8,33 kHz.
 
-**Importante:** ENAIRE no publica la frecuencia de muchos CTR y ATZ (como Zaragoza); consulte en ese caso el AIP AD 2.18 de dicho aeródromo. Cada ficha indica la fuente y el titular de los derechos de los datos.
+La ficha añade todas las frecuencias del aeródromo según el AIP AD 2.18, con el ciclo AIRAC del que proceden; van dentro del complemento y no necesitan red. **Importante:** compruebe que el ciclo sigue vigente en el AIP. Cada ficha indica la fuente y el titular de los derechos de los datos.
 
 ---
 
@@ -227,7 +233,7 @@ El botón **ENAIRE / AESA** conecta con las plataformas oficiales:
 
 - **Carácter consultivo.** Los datos mostrados reflejan la información pública en el momento de su descarga. No sustituyen los avisos aeronáuticos oficiales, el AIP ni las autorizaciones de coordinación con proveedores ATS o AESA.
 - **Fuentes oficiales:** AIP España, ENAIRE Drones (`drones.enaire.es`), Ícaro XXI para NOTAM y portal de AESA (`seguridadaerea.gob.es`).
-- **Propiedad intelectual:** Datos aeronáuticos titularidad de ENAIRE («ENAIRE es el titular de los derechos de estos datos»). Meteorología © AEMET. Datos METAR/TAF procedentes de `aviationweather.gov`. Relación de municipios de Wikidata (CC0).
+- **Propiedad intelectual:** Datos aeronáuticos titularidad de ENAIRE («ENAIRE es el titular de los derechos de estos datos»). Meteorología © AEMET. Datos METAR/TAF procedentes de `aviationweather.gov`. Relación de municipios de Wikidata (CC0). Líneas eléctricas: Base Topográfica Nacional, CC-BY 4.0 ign.es.
 - **Privacidad.** No se comparten trazas ni ubicaciones con ningún TAK Server ni con terceros.
 
 ---
@@ -259,11 +265,17 @@ Built specifically for civil drone (UAS) pilots; sporting aviation areas (glider
 
 ![AeroZona map layers in ATAK](user_manual/az/mapa.jpg)
 
-Three primary cartographic layers: **UAS Zones** ("Zonas UAS"), **UAS NOTAMs** ("NOTAM UAS"), and **Airspace** ("Espacio aéreo"). Each can be toggled individually.
+Five independent map layers: **UAS Zones** ("Zonas UAS"), **UAS NOTAMs** ("NOTAM UAS"), **Airspace** ("Espacio aéreo"), **Heliports and free flight** ("Helipuertos y vuelo libre") and **Obstacles and power lines** ("Obstáculos y tendidos"). Each can be toggled individually.
 
 **All on** ("Todas") and **All off** ("Ninguna") buttons enable or clear all map layers with a single tap. The arrow on each row accesses its specific options.
 
 **Offline caching.** Zones download in 0.25° tiles around the viewed area and are stored locally for 7 days (aligned with the 28-day AIRAC cycle). An area viewed once remains fully available without a network connection.
+
+**Heliports and free flight.** Heliports and paragliding, paramotor and gliding sites published by ENAIRE in the AIP. Tap one for its use, hours, contact and, where published, how to coordinate a drone flight nearby. There may be temporary helipads and free-flight sites ENAIRE does not publish.
+
+**Obstacles and power lines.** Power-line supports, masts, wind turbines, cranes and chimneys published by ENAIRE, with their height above the ground, and the route of power lines from the IGN's Base Topográfica Nacional. They draw only close in (by default, with the scale bar at 2 km or less); the arrow on the row picks the kinds and the scale. Obstacles download for the whole country and refresh every 7 days; power lines ship inside the plugin.
+
+> **Not a complete inventory.** Nothing shown does not mean nothing is there, and the power-line routes do not include the height of the wires. Check by eye before flying.
 
 ---
 
@@ -314,7 +326,7 @@ Tap any listed airspace feature to open its details sheet: airspace class, upper
 
 When available, the communication frequency and its 8.33 kHz channel spacing are clearly indicated.
 
-**Important:** ENAIRE does not publish radio frequencies for many CTRs and ATZs (such as Zaragoza); consult AIP AD 2.18 for that aerodrome. Every sheet explicitly cites the data source and copyright holder (ENAIRE).
+The sheet also lists every frequency of the aerodrome from AIP AD 2.18, with the AIRAC cycle they come from; they ship inside the plugin and need no network. **Important:** check that the cycle is still current in the AIP. Every sheet explicitly cites the data source and copyright holder (ENAIRE).
 
 ---
 
@@ -412,5 +424,5 @@ The **ENAIRE / AESA** button opens direct links to official flight portals:
 
 - **Advisory nature.** All presented data is strictly for situational awareness and flight planning assistance. It does not replace official aeronautical publications or mandatory air coordination with ATS providers or AESA.
 - **Official sources:** AIP España, ENAIRE Drones (`drones.enaire.es`), Ícaro XXI for NOTAMs, and AESA (`seguridadaerea.gob.es`).
-- **Intellectual property:** Aeronautical and zone data © ENAIRE («ENAIRE es el titular de los derechos de estos datos»). Weather data © AEMET. METAR/TAF observations courtesy of `aviationweather.gov`. Municipality dataset from Wikidata (CC0).
+- **Intellectual property:** Aeronautical and zone data © ENAIRE («ENAIRE es el titular de los derechos de estos datos»). Weather data © AEMET. METAR/TAF observations courtesy of `aviationweather.gov`. Municipality dataset from Wikidata (CC0). Power lines: Base Topográfica Nacional, CC-BY 4.0 ign.es.
 - **Privacy.** No position, tracking, or device telemetry is ever transmitted to a TAK Server or external entities.

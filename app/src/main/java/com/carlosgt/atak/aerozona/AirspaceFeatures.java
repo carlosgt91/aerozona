@@ -63,6 +63,8 @@ public final class AirspaceFeatures {
     public static int color(String setKey) {
         if (setKey == null)
             return OTHER;
+        if (Site.owns(setKey))
+            return PointFeatures.color(setKey);
         if (setKey.startsWith("eas:")) {
             final String k = setKey.substring(4);
             if ("CTR".equals(k))

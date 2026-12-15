@@ -3,9 +3,9 @@
 
 #show: userguide.with(
   plugin-name: "AeroZona",
-  plugin-version: "1.3.1",
+  plugin-version: "1.4.0",
   platform: "ATAK",
-  platform-version: "5.8.0",
+  platform-version: "5.9.0",
 )
 
 #tak-slide[
@@ -48,8 +48,8 @@
 #toolbox.side-by-side(columns: (6fr, 6fr))[
   #image("az/mapa.jpg", width: 100%)
 ][
-  Tres capas cartográficas independientes: *Zonas UAS*, *NOTAM UAS* y *Espacio
-  aéreo*. Cada una dispone de conmutador propio y opciones bajo la flecha.
+  Cinco capas independientes: *Zonas UAS*, *NOTAM UAS*, *Espacio aéreo*,
+  *Helipuertos y vuelo libre* y *Obstáculos y tendidos*. Cada una dispone de conmutador propio y opciones bajo la flecha.
 
   Los accesos *Todas* y *Ninguna* activan o despejan la cartografía con un
   toque.
@@ -162,10 +162,38 @@ pero no se computa; verifique siempre el horario concreto antes del vuelo.
   Cuando se dispone de frecuencia, se detalla la frecuencia de sintonía y su
   correspondiente canal de 8,33 kHz.
 
-  *Importante:* ENAIRE no publica la frecuencia de muchos CTR y ATZ (como
-  Zaragoza); consulte en ese caso el AIP AD 2.18 de dicho aeródromo. Cada ficha
-  indica la fuente y el titular de los datos.
+  Se añaden todas las frecuencias del aeródromo según el AIP AD 2.18, sin
+  necesidad de red. *Importante:* compruebe que el ciclo AIRAC indicado sigue
+  vigente. Cada ficha indica la fuente y el titular de los datos.
 ]
+]
+
+#tak-slide[
+= Helipuertos y vuelo libre
+
+- Helipuertos y emplazamientos de parapente, paramotor y vuelo sin motor que
+  ENAIRE publica en el AIP.
+- Al tocarlos: uso, horario, contacto y, cuando se publica, cómo coordinar un
+  vuelo con dron en las inmediaciones y con cuánta antelación.
+- Todo el país se descarga a la vez y se renueva cada 7 días.
+
+*Importante:* puede haber helisuperficies eventuales y lugares de vuelo libre que
+ENAIRE no publica.
+]
+
+#tak-slide[
+= Obstáculos y tendidos
+
+- *Obstáculos de ENAIRE:* apoyos eléctricos, antenas, aerogeneradores, grúas y
+  chimeneas, con su altura sobre el terreno.
+- *Tendidos del IGN:* trazado de las líneas eléctricas, con color según su
+  tensión. Van dentro del complemento y no necesitan red.
+- Solo se dibujan de cerca: por defecto, con la barra de escala en 2 km o menos.
+  Bajo la flecha se eligen los tipos y la escala.
+
+*No es un inventario completo.* Que no aparezca nada no significa que no haya
+obstáculos, y el trazado de los tendidos no incluye la altura de los cables.
+Compruébelo a la vista antes de volar.
 ]
 
 #tak-slide[
@@ -311,7 +339,8 @@ pero no se computa; verifique siempre el horario concreto antes del vuelo.
 - *Fuentes oficiales:* AIP España, ENAIRE Drones (`drones.enaire.es`), Ícaro XXI
   para NOTAM y portal de AESA (`seguridadaerea.gob.es`).
 - *Propiedad.* Datos aeronáuticos propiedad de ENAIRE. Meteorología © AEMET.
-  Datos METAR/TAF procedentes de `aviationweather.gov`.
+  Datos METAR/TAF procedentes de `aviationweather.gov`. Líneas eléctricas: Base
+  Topográfica Nacional, CC-BY 4.0 ign.es.
 - *Privacidad.* No se comparten trazas ni ubicaciones con ningún TAK Server ni
   con terceros.
 ]
@@ -365,8 +394,8 @@ English labels and interface options are detailed alongside each feature.
 #toolbox.side-by-side(columns: (6fr, 6fr))[
   #image("az/mapa.jpg", width: 100%)
 ][
-  Three primary map layers: *UAS zones* ("Zonas UAS"), *UAS NOTAMs* ("NOTAM UAS"),
-  and *Airspace* ("Espacio aéreo"). Each can be toggled individually.
+  Five map layers: *UAS zones*, *UAS NOTAMs*, *Airspace*, *Heliports and free
+  flight* and *Obstacles and power lines*. Each can be toggled individually.
 
   *All on* ("Todas") and *All off* ("Ninguna") buttons show or clear all layers
   with a single tap. The arrow on each row accesses its specific options.
@@ -480,10 +509,37 @@ evaluated programmatically; always check the schedule before flying.
   When available, the communication frequency and its 8.33 kHz channel spacing
   are clearly indicated.
 
-  *Important:* ENAIRE does not publish radio frequencies for many CTRs and ATZs
-  (such as Zaragoza); consult AIP AD 2.18 for that aerodrome. Every sheet names
-  the data source and owner (ENAIRE).
+  Every frequency of the aerodrome from AIP AD 2.18 is listed too, with no
+  network needed. *Important:* check that the AIRAC cycle shown is still current.
+  Every sheet names the data source and owner (ENAIRE).
 ]
+]
+
+#tak-slide[
+= Heliports and free flight
+
+- Heliports and paragliding, paramotor and gliding sites that ENAIRE publishes in
+  the AIP.
+- Tap one for its use, hours, contact and, where published, how to coordinate a
+  drone flight nearby and how much notice to give.
+- The whole country downloads at once and refreshes every 7 days.
+
+*Important:* there may be temporary helipads and free-flight sites ENAIRE does
+not publish.
+]
+
+#tak-slide[
+= Obstacles and power lines
+
+- *ENAIRE obstacles:* power-line supports, masts, wind turbines, cranes and
+  chimneys, with their height above the ground.
+- *IGN power lines:* the route of each line, colored by voltage. They ship inside
+  the plugin and need no network.
+- They draw only close in: by default, with the scale bar at 2 km or less. The
+  arrow on the row picks the kinds and the scale.
+
+*Not a complete inventory.* Nothing shown does not mean nothing is there, and the
+routes do not include the height of the wires. Check by eye before flying.
 ]
 
 #tak-slide[
@@ -624,7 +680,8 @@ evaluated programmatically; always check the schedule before flying.
 - *Official sources:* AIP España, ENAIRE Drones (`drones.enaire.es`), Ícaro XXI
   for NOTAMs, and AESA (`seguridadaerea.gob.es`).
 - *Intellectual property:* Aeronautical and zone data © ENAIRE. Weather data
-  © AEMET. METAR/TAF observations courtesy of `aviationweather.gov`.
+  © AEMET. METAR/TAF observations courtesy of `aviationweather.gov`. Power lines:
+  Base Topográfica Nacional, CC-BY 4.0 ign.es.
 - *Privacy.* No position, tracking, or device telemetry is ever transmitted to a
   TAK Server or external entities.
 ]

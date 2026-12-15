@@ -91,9 +91,9 @@ public final class EnaireUasFeed {
     public static List<Airspace> tile(File dir, String key, boolean allowNetwork)
             throws IOException {
         final File f = new File(dir, "zg_" + key + ".json.gz");
-        final boolean fresh = f.isFile()
+        final boolean fresh = Http.stored(f)
                 && System.currentTimeMillis() - f.lastModified() < MAX_AGE_MS;
-        if (fresh || (f.isFile() && !allowNetwork))
+        if (fresh || (Http.stored(f) && !allowNetwork))
             return parseTile(readGz(f));
         if (!allowNetwork)
             throw new IOException("not downloaded");
@@ -107,11 +107,10 @@ public final class EnaireUasFeed {
                 throw new IOException("cannot create " + dir);
             final File tmp = new File(dir, f.getName() + ".tmp");
             writeGz(tmp, body);
-            if (!tmp.renameTo(f))
-                throw new IOException("cannot store " + f);
+            Http.replace(tmp, f);
             return parseTile(body);
         } catch (IOException e) {
-            if (f.isFile())
+            if (Http.stored(f))
                 return parseTile(readGz(f));
             throw e;
         }

@@ -151,6 +151,8 @@ public class Airspace {
     public static String setName(String key) {
         if (key == null)
             return "";
+        if (Site.owns(key))
+            return Site.setName(key);
         if (key.startsWith("uas:"))
             return uasTypeName(key.substring(4));
         if (key.startsWith("eas:"))
@@ -218,7 +220,8 @@ public class Airspace {
             case "SPORT:RPAS":
                 return Lang.t("Zona de vuelo RPAS", "RPAS flying area");
             case "SPORT:PRM":
-                return Lang.t("Ultraligeros / motor (PRM)", "Microlight / powered (PRM)");
+                // ENAIRE's PRM zones are paraglider and paramotor clubs, not microlights.
+                return Lang.t("Parapente y paramotor", "Paragliding and paramotor");
             default:
                 return t.startsWith("SPORT:") ? Lang.t("Actividad deportiva", "Sport activity") : t;
         }

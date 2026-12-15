@@ -26,6 +26,8 @@ import com.carlosgt.atak.aerozona.AirspaceFeatures;
 import com.carlosgt.atak.aerozona.Metar;
 import com.carlosgt.atak.aerozona.MetarFeed;
 import com.carlosgt.atak.aerozona.MetarFeatures;
+import com.carlosgt.atak.aerozona.PointText;
+import com.carlosgt.atak.aerozona.Site;
 import com.carlosgt.atak.aerozona.FenceWatch;
 import com.carlosgt.atak.aerozona.ZoneFence;
 import com.carlosgt.atak.aerozona.ZoneRing;
@@ -440,6 +442,8 @@ public class ZonePane implements ZoneManager.Listener {
             return airspaceStatus(false);
         if (ZoneManager.LAYER_SUA.equals(key))
             return airspaceStatus(true);
+        if (ZoneManager.LAYER_SITES.equals(key) || ZoneManager.LAYER_OBSTACLES.equals(key))
+            return pointStatus(key);
         return airfieldsStatus();
     }
 
@@ -463,6 +467,58 @@ public class ZonePane implements ZoneManager.Listener {
                 + Lang.t(" sin dibujar por el filtro", " left out by the filter"))
                 + (manager.isAirspaceCapped()
                 ? Lang.t(" (más de las que caben, acerque el mapa)", " (more than fit, zoom in)") : "");
+    }
+
+    private String pointStatus(String layer) {
+        if (!manager.isLayerOn(layer))
+            return Lang.t("Desactivado. No se dibuja nada.", "Off. Nothing drawn.");
+        if (ZoneManager.LAYER_SITES.equals(layer)) {
+            if (manager.isSitesMissing())
+                return Lang.t("No se ha podido descargar. Se reintenta en unos minutos.",
+                        "Could not be downloaded. Trying again in a few minutes.");
+            int n = 0;
+            for (String[] row : manager.airspaceCounts(layer))
+                if (manager.isClassOn(row[0]))
+                    n += Integer.parseInt(row[1]);
+            return n == 0 ? Lang.t("Nada todavía", "Nothing yet")
+                    : n + Lang.t(" en toda España", " in all of Spain");
+        }
+        return manager.obstacles().status();
+    }
+
+    /** What belongs to the heliports and the obstacles: which kinds, and from how far. */
+    private void fillPointControls(LinearLayout body, final String layer) {
+        addValueButton(body, Lang.t("Tipos", "Kinds"), airspaceKindsSummary(layer), new Runnable() {
+            @Override
+            public void run() {
+                pickAirspaceKinds(layer);
+            }
+        });
+        if (ZoneManager.LAYER_SITES.equals(layer)) {
+            // Drawn and gated with the ENAIRE zones.
+            addValueButton(body, Lang.t("Mostrar en", "Show at"),
+                    ScaleBar.gate(manager.airspaceBarMeters()), new Runnable() {
+                        @Override
+                        public void run() {
+                            pickAirspaceGate();
+                        }
+                    });
+            return;
+        }
+        addValueButton(body, Lang.t("Mostrar en", "Show at"),
+                ScaleBar.gate(manager.obstacles().barMeters()), new Runnable() {
+                    @Override
+                    public void run() {
+                        pickBarGate(Lang.t("Mostrar obstáculos cuando la barra de escala indique",
+                                "Show obstacles when the scale bar reads"),
+                                manager.obstacles().barMeters(), new OnGate() {
+                                    @Override
+                                    public void set(long meters) {
+                                        manager.setObstacleBarMeters(meters);
+                                    }
+                                });
+                    }
+                });
     }
 
     private String airfieldsStatus() {
@@ -511,6 +567,9 @@ public class ZonePane implements ZoneManager.Listener {
                 fillAirspaceControls(body, true);
             else if (ZoneManager.LAYER_NOTAMS.equals(key))
                 fillNotamControls(body);
+            else if (ZoneManager.LAYER_SITES.equals(key)
+                    || ZoneManager.LAYER_OBSTACLES.equals(key))
+                fillPointControls(body, key);
             else
                 fillAirfieldControls(body);
         }
@@ -711,6 +770,9 @@ public class ZonePane implements ZoneManager.Listener {
         final AlertDialog d = new AlertDialog.Builder(mapView.getContext())
                 .setTitle(ZoneManager.LAYER_NOTAMS.equals(layer)
                         ? Lang.t("Qué tipos de NOTAM", "Which kinds of NOTAM")
+                        : ZoneManager.LAYER_SITES.equals(layer)
+                                || ZoneManager.LAYER_OBSTACLES.equals(layer)
+                                ? Lang.t("Qué mostrar", "What to show")
                         : ZoneManager.LAYER_SUA.equals(layer)
                                 ? Lang.t("Qué espacio aéreo", "Which airspace")
                                 : Lang.t("Qué clases", "Which classes"))
@@ -816,6 +878,10 @@ public class ZonePane implements ZoneManager.Listener {
         any |= addAirspaceKey(ZoneManager.LAYER_AIRSPACE, Lang.t("Zonas UAS", "UAS zones"));
         any |= addAirspaceKey(ZoneManager.LAYER_SUA, Lang.t("Espacio aéreo", "Airspace"));
         any |= addAirspaceKey(ZoneManager.LAYER_NOTAMS, "NOTAM UAS");
+        any |= addAirspaceKey(ZoneManager.LAYER_SITES,
+                Lang.t("Helipuertos y vuelo libre", "Heliports and free flight"));
+        any |= addAirspaceKey(ZoneManager.LAYER_OBSTACLES,
+                Lang.t("Obstáculos y tendidos", "Obstacles and power lines"));
 
         if (manager.isLayerOn(ZoneManager.LAYER_AIRFIELDS)) {
             addKeyHeading("METARs");
@@ -983,6 +1049,22 @@ public class ZonePane implements ZoneManager.Listener {
         settingsPage.setVisibility(View.GONE);
         list.setVisibility(View.GONE);
         detailsPage.setVisibility(View.VISIBLE);
+    }
+
+    /** Whether a tapped point still has something behind it. */
+    public boolean canShowPoint(String id) {
+        return manager.siteById(id) != null || manager.obstacles().has(id);
+    }
+
+    /** A heliport, a free-flight site, an obstacle or a power line, on the same page. */
+    public void showPoint(String id) {
+        if (root == null)
+            return;
+        final Site s = manager.siteById(id);
+        final String[] text = s != null ? new String[] { s.title(), PointText.site(s) }
+                : manager.obstacles().describe(id);
+        if (text != null)
+            showText(text[0], text[1]);
     }
 
     private volatile boolean weatherLoading;

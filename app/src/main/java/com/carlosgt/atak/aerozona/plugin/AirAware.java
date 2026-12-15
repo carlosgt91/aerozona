@@ -223,7 +223,8 @@ public class AirAware implements IPlugin {
                 if (item == null || manager == null || paneUi == null)
                     return false;
                 if (item.getMetaString("metar_icao", null) == null
-                        && item.getMetaString("airspace_id", null) == null)
+                        && item.getMetaString("airspace_id", null) == null
+                        && item.getMetaString("punto_id", null) == null)
                     return false;
                 // A moment later, not now: a pick from ATAK's Select Item list closes the
                 // list and then posts its own show-details, which closed the page opened
@@ -278,6 +279,14 @@ public class AirAware implements IPlugin {
                     return;
                 showPane();
                 paneUi.showAirfield(m);
+                return;
+            }
+            final String point = item.getMetaString("punto_id", null);
+            if (point != null) {
+                if (paneUi.canShowPoint(point)) {
+                    showPane();
+                    paneUi.showPoint(point);
+                }
                 return;
             }
             final String shelf = item.getMetaString("airspace_id", null);

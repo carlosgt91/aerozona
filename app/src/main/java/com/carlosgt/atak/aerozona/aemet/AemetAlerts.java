@@ -73,7 +73,7 @@ public final class AemetAlerts {
      */
     private static File cached(AemetClient client, File dir) throws IOException {
         final File f = new File(dir, FILE);
-        if (f.isFile() && System.currentTimeMillis() - f.lastModified() < AGE_MS)
+        if (com.carlosgt.atak.aerozona.net.Http.stored(f) && System.currentTimeMillis() - f.lastModified() < AGE_MS)
             return f;
         try {
             if (!dir.isDirectory() && !dir.mkdirs())
@@ -81,7 +81,7 @@ public final class AemetAlerts {
             client.toFile(PATH, f, 32L * 1024 * 1024);
             return f;
         } catch (IOException e) {
-            if (f.isFile() && !(e instanceof AemetClient.KeyProblem))
+            if (com.carlosgt.atak.aerozona.net.Http.stored(f) && !(e instanceof AemetClient.KeyProblem))
                 return f;
             throw e;
         }

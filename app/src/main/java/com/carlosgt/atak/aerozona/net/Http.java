@@ -122,12 +122,22 @@ public final class Http {
      * file goes first, so a stale cache is never kept for ever.
      */
     public static void replace(java.io.File from, java.io.File to) throws IOException {
+        // Onto the disk before the rename: a device that dies right after would otherwise
+        // come back with an empty file under the good name.
+        try (java.io.FileOutputStream o = new java.io.FileOutputStream(from, true)) {
+            o.getFD().sync();
+        }
         if (from.renameTo(to))
             return;
         if (to.exists() && !to.delete())
             throw new IOException("cannot replace " + to.getName());
         if (!from.renameTo(to))
             throw new IOException("cannot store " + to.getName());
+    }
+
+    /** A stored download that can be read: an empty file counts as not downloaded. */
+    public static boolean stored(java.io.File f) {
+        return f.isFile() && f.length() > 0;
     }
 
     private static byte[] read(InputStream in, int maxBytes) throws IOException {

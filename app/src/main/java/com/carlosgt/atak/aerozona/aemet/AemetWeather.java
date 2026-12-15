@@ -164,7 +164,7 @@ public final class AemetWeather {
     private static String cached(AemetClient client, File dir, String file, String path,
             long maxAge, int maxBytes) throws IOException {
         final File f = new File(dir, file);
-        final boolean fresh = f.isFile() && System.currentTimeMillis() - f.lastModified() < maxAge;
+        final boolean fresh = com.carlosgt.atak.aerozona.net.Http.stored(f) && System.currentTimeMillis() - f.lastModified() < maxAge;
         if (fresh)
             return new String(com.carlosgt.atak.aerozona.EnaireUasFeed.readGz(f),
                     Charset.forName("UTF-8"));
@@ -176,11 +176,10 @@ public final class AemetWeather {
             try (OutputStream out = new GZIPOutputStream(new FileOutputStream(tmp))) {
                 out.write(body.getBytes(Charset.forName("UTF-8")));
             }
-            if (!tmp.renameTo(f))
-                throw new IOException("cannot store " + f);
+            com.carlosgt.atak.aerozona.net.Http.replace(tmp, f);
             return body;
         } catch (IOException e) {
-            if (f.isFile() && !(e instanceof AemetClient.KeyProblem))
+            if (com.carlosgt.atak.aerozona.net.Http.stored(f) && !(e instanceof AemetClient.KeyProblem))
                 return new String(com.carlosgt.atak.aerozona.EnaireUasFeed.readGz(f),
                         Charset.forName("UTF-8"));
             throw e;

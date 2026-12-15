@@ -34,7 +34,7 @@ Diseñado específicamente para operaciones de UAS; las zonas deportivas de vuel
 
 Todo se procesa y representa directamente en el dispositivo del operador, sin depender de un TAK Server ni de misiones Data Sync. La línea de estado superior «Está en:» resume al instante las zonas y NOTAMs activos en la posición GPS o en el punto de referencia designado.
 
-Tres capas cartográficas principales, conmutables de forma independiente:
+Cinco capas cartográficas, conmutables de forma independiente:
 
   Zonas UAS (RD 517/2024)   Zonas geográficas de UAS publicadas oficialmente por
                             ENAIRE conforme al Real Decreto 517/2024, estructuradas
@@ -66,10 +66,19 @@ Tres capas cartográficas principales, conmutables de forma independiente:
                             descarga en un único bloque y se almacena 7 días.
                             Al tocar el mapa se despliega la selección de zonas bajo
                             el dedo; al pulsar una zona se abre su ficha con clase,
-                            límites verticales, servicio ATS y frecuencias de radio
-                            (con canal de 8,33 kHz cuando están disponibles; en
-                            aeródromos donde ENAIRE omite frecuencias, como Zaragoza,
-                            debe consultarse el AIP AD 2.18).
+                            límites verticales, servicio ATS y frecuencias de radio,
+                            con todas las del aeródromo según el AIP AD 2.18
+                            (incluidas en el complemento, con su ciclo AIRAC).
+
+  Helipuertos y vuelo libre Helipuertos y emplazamientos de parapente, paramotor y
+                            vuelo sin motor del AIP (ENAIRE), con uso, horario,
+                            contacto y coordinación de vuelos con dron.
+
+  Obstáculos y tendidos     Apoyos eléctricos, antenas, aerogeneradores, grúas y
+                            chimeneas de ENAIRE con su altura, y trazado de las
+                            líneas eléctricas del IGN (incluido en el complemento,
+                            sin altura). Solo de cerca. No es un inventario completo
+                            y la interfaz lo advierte.
 
 Junto a las capas cartográficas, AeroZona incluye:
 
@@ -120,8 +129,9 @@ FUENTES DE DATOS Y TITULARIDAD
 
 AeroZona consulta y procesa información pública de las siguientes fuentes:
 
-  ENAIRE servAIS            Zonas geográficas de UAS, avisos NOTAM UAS y espacio
-                            aéreo controlado. ENAIRE es el titular de los derechos
+  ENAIRE servAIS            Zonas geográficas de UAS, avisos NOTAM UAS, espacio
+                            aéreo controlado, helipuertos, emplazamientos de vuelo
+                            libre, obstáculos y frecuencias AD 2.18. ENAIRE es el titular de los derechos
                             de estos datos.
 
   aviationweather.gov       Observaciones meteorológicas de superficie METAR y
@@ -135,6 +145,10 @@ AeroZona consulta y procesa información pública de las siguientes fuentes:
 
   Wikidata                  Relación de municipios y códigos geográficos para la
                             localización de predicciones municipales (CC0).
+
+  IGN                       Líneas eléctricas de la Base Topográfica Nacional,
+                            incluidas en el complemento (assets/tendidos.bin, sin
+                            conexión al IGN). CC-BY 4.0 ign.es.
 
 _________________________________________________________________
 CARÁCTER CONSULTIVO Y FUENTES OFICIALES
@@ -160,7 +174,7 @@ Si una consulta falla o el dispositivo se encuentra en zona sin cobertura, AeroZ
 _________________________________________________________________
 REQUISITOS DE EQUIPO
 
-  Dispositivo               Dispositivo Android compatible con ATAK-CIV 5.8.0.
+  Dispositivo               Dispositivo Android compatible con ATAK-CIV 5.9.0.
   Conectividad              Acceso a Internet para la descarga inicial de datos;
                             posteriormente opera sin red durante 7 días con la
                             información en caché.
@@ -172,7 +186,7 @@ REQUISITOS DE EQUIPO
 _________________________________________________________________
 COMPILACIÓN
 
-Proyecto Gradle independiente compilado contra el SDK de ATAK-CIV 5.8.0, estructurado a partir del plugintemplate del SDK.
+Proyecto Gradle independiente compilado contra el SDK de ATAK-CIV 5.9.0, estructurado a partir del plugintemplate del SDK.
 
   ./gradlew assembleCivDebug
   ./gradlew assembleCivRelease -PbuildManual
@@ -234,7 +248,7 @@ Specifically designed for civil UAS operations; sporting aviation areas (gliding
 
 Everything is processed and rendered directly on the operator's device, without relying on a TAK Server or Data Sync missions. The top "Está en:" ("You are in:") status line instantly summarizes active zones and NOTAMs at your GPS position or designated reference point.
 
-Three primary cartographic layers, each independently switched:
+Five map layers, each independently switched:
 
   UAS zones (RD 517/2024)   Official Spanish UAS geographic zones published by
                             ENAIRE pursuant to Royal Decree 517/2024 (RD 517/2024),
@@ -264,10 +278,19 @@ Three primary cartographic layers, each independently switched:
                             downloads in a single pack and caches for 7 days.
                             Tapping the map opens ATAK's item picker; tapping a
                             zone opens its details sheet with class, vertical
-                            limits, ATS service, and communication frequencies (with
-                            8.33 kHz channel when available; for airfields where
-                            ENAIRE does not publish frequencies, such as Zaragoza,
-                            consult AIP AD 2.18).
+                            limits, ATS service, and communication frequencies,
+                            with every frequency of the aerodrome from AIP AD 2.18
+                            (shipped in the plugin, with its AIRAC cycle).
+
+  Heliports and free flight Heliports and paragliding, paramotor and gliding sites
+                            from the AIP (ENAIRE), with use, hours, contact and
+                            drone flight coordination.
+
+  Obstacles and power lines Power-line supports, masts, wind turbines, cranes and
+                            chimneys from ENAIRE with their height, and the route of
+                            power lines from the IGN (shipped in the plugin, without
+                            height). Close in only. Not a complete inventory, and
+                            the interface says so.
 
 Alongside the map layers, AeroZona includes:
 
@@ -312,6 +335,14 @@ All downloaded data is retained locally on device for 7 days and remains fully u
 
 _________________________________________________________________
 STATUS
+
+Version 1.4.0, for ATAK-CIV 5.9.0. Adds heliports and free-flight sites, obstacles
+with their height (both from ENAIRE), power-line routes (IGN, shipped in the
+plugin) and every aerodrome frequency from AIP AD 2.18. ENAIRE's PRM areas are
+named for what they are, paragliding and paramotor. The map redraws in batches,
+so a large update no longer holds the drawing. A download cut short by the device
+switching off is fetched again: it used to leave an empty file that hid those
+zones for up to 7 days.
 
 Version 1.0.6, for ATAK-CIV 5.8.0. Same code as 1.0.5; documentation only
 (distribution through the tak.gov-signed APK, local builds for development).

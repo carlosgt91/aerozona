@@ -43,7 +43,12 @@ public class ZoneManager {
     public static final String LAYER_AIRSPACE = Airspace.LAYER_CLASSES;
     public static final String LAYER_SUA = Airspace.LAYER_SUA;
     public static final String LAYER_NOTAMS = "notams";
+    /** Heliports and free-flight sites. */
+    public static final String LAYER_SITES = "sitios";
+    /** Obstacles and power lines. */
+    public static final String LAYER_OBSTACLES = "obstaculos";
 
+    static final String PREF_OBSTACLE_BAR_M = "obstacleBarM";
     static final String PREF_AIRSPACE_BAR_M = "airspaceBarM";
     static final String PREF_AIRSPACE_LABELS = "airspaceLabels";
     static final String PREF_AIRSPACE_3D = "airspace3d";
@@ -93,6 +98,9 @@ public class ZoneManager {
     private final ExecutorService worker = Executors.newSingleThreadExecutor(
             new com.carlosgt.atak.aerozona.net.Workers("sync"));
     private final ZoneOverlay overlay;
+    private final ObstacleLayer obstacles;
+    private volatile List<Site> sites = Collections.emptyList();
+    private volatile boolean sitesMissing;
 
     private Listener listener;
     private boolean started;
@@ -133,6 +141,13 @@ public class ZoneManager {
         this.overlay = new ZoneOverlay(mapView, pluginContext,
                 new File(FileSystemUtils.getItem("tools/aerozona"), "aerozona.sqlite"), "AeroZona");
         final SharedPreferences p = prefs();
+        this.obstacles = new ObstacleLayer(mapView, pluginContext, dataDir(), new Runnable() {
+            @Override
+            public void run() {
+                post();
+            }
+        });
+        obstacles.setBarMeters(p.getLong(PREF_OBSTACLE_BAR_M, ObstacleLayer.DEFAULT_BAR_M));
         labelBarM = p.getLong(PREF_LABEL_BAR_M, 10000L);
         airfieldBarM = p.getLong(PREF_AIRFIELD_BAR_M, 50000L);
         airspaceBarM = p.getLong(PREF_AIRSPACE_BAR_M, 100000L);
@@ -163,6 +178,8 @@ public class ZoneManager {
         firstRunOff.remove(LAYER_AIRFIELDS);
         firstRunOff.remove(LAYER_NOTAMS);
         firstRunOff.remove(LAYER_SUA);
+        firstRunOff.remove(LAYER_SITES);
+        firstRunOff.remove(LAYER_OBSTACLES);
         layersOff.addAll(p.getStringSet(PREF_LAYERS_OFF, firstRunOff));
     }
 
@@ -181,6 +198,7 @@ public class ZoneManager {
         } catch (Exception e) {
             Log.w(TAG, "attaching the overlay failed", e);
         }
+        obstacles.start(isLayerOn(LAYER_OBSTACLES), new HashSet<>(classesOff));
         mapView.addOnMapMovedListener(moved);
         main.postDelayed(tick, TICK_MS);
         main.postDelayed(new Runnable() {
@@ -194,6 +212,7 @@ public class ZoneManager {
                 final boolean ready = b != null && !Double.isNaN(b.getNorth())
                         && !Double.isNaN(b.getSouth());
                 if (ready) {
+                    applyGate(); // the obstacles wait for it, and nobody may have panned
                     maybeFetchAirspace();
                     return;
                 }
@@ -216,6 +235,7 @@ public class ZoneManager {
         // pools, and ATAK runs out of memory after enough reloads.
         worker.shutdownNow();
         overlay.detach();
+        obstacles.dispose();
     }
 
     public boolean isOn() {
@@ -274,6 +294,10 @@ public class ZoneManager {
         all.add(new String[] { LAYER_AIRSPACE, Lang.t("Zonas UAS", "UAS zones") });
         all.add(new String[] { LAYER_NOTAMS, Lang.t("NOTAM UAS", "UAS NOTAMs") });
         all.add(new String[] { LAYER_SUA, Lang.t("Espacio aéreo", "Airspace") });
+        all.add(new String[] { LAYER_SITES, Lang.t("Helipuertos y vuelo libre",
+                "Heliports and free flight") });
+        all.add(new String[] { LAYER_OBSTACLES, Lang.t("Obstáculos y tendidos",
+                "Obstacles and power lines") });
         all.add(new String[] { LAYER_AIRFIELDS, "METAR" });
         return all;
     }
@@ -319,6 +343,10 @@ public class ZoneManager {
         if (layersOff.contains(LAYER_AIRFIELDS) || airfieldsHidden)
             off.add(LAYER_AIRFIELDS);
         off.addAll(classesOff);
+        if (airspaceHidden || !isLayerOn(LAYER_SITES)) {
+            off.add(Site.HELI);
+            off.add(Site.FLY);
+        }
         if (!airspaceLabels)
             for (Airspace a : airspaces)
                 off.add(a.setKey() + ZoneOverlay.LABEL_SUFFIX);
@@ -335,7 +363,18 @@ public class ZoneManager {
      * Keyed by set key so the label and the switch agree with what the map draws.
      */
     public List<String[]> airspaceCounts(String layer) {
-        final Map<String, Integer> counts = Airspace.countsFor(airspaces, layer);
+        final Map<String, Integer> counts;
+        if (LAYER_OBSTACLES.equals(layer)) {
+            counts = obstacles.counts();
+        } else if (LAYER_SITES.equals(layer)) {
+            counts = new LinkedHashMap<>();
+            for (Site s : sites) {
+                final Integer n = counts.get(s.setKey);
+                counts.put(s.setKey, n == null ? 1 : n + 1);
+            }
+        } else {
+            counts = Airspace.countsFor(airspaces, layer);
+        }
         final List<String[]> out = new ArrayList<>();
         for (Map.Entry<String, Integer> e : counts.entrySet())
             out.add(new String[] { e.getKey(), Integer.toString(e.getValue()) });
@@ -431,6 +470,7 @@ public class ZoneManager {
             classesOff.add(setKey);
         prefs().edit().putStringSet(PREF_CLASSES_OFF, new HashSet<>(classesOff)).apply();
         overlay.setTypesOff(hiddenSets());
+        obstacles.setTypesOff(new HashSet<>(classesOff));
         changed();
     }
 
@@ -443,6 +483,33 @@ public class ZoneManager {
         prefs().edit().putLong(PREF_AIRSPACE_BAR_M, m).apply();
         applyGate();
         changed();
+    }
+
+    public ObstacleLayer obstacles() {
+        return obstacles;
+    }
+
+    public void setObstacleBarMeters(long m) {
+        prefs().edit().putLong(PREF_OBSTACLE_BAR_M, m).apply();
+        obstacles.setBarMeters(m);
+        applyGate();
+        changed();
+    }
+
+    public Site siteById(String id) {
+        for (Site s : sites)
+            if (s.id.equals(id))
+                return s;
+        return null;
+    }
+
+    /** The sites could not be downloaded and none are stored. */
+    public boolean isSitesMissing() {
+        return sitesMissing && sites.isEmpty();
+    }
+
+    private static File dataDir() {
+        return new File(FileSystemUtils.getItem("tools/aerozona"), "zguas");
     }
 
     public List<Airspace> airspace() {
@@ -573,6 +640,7 @@ public class ZoneManager {
     private void applyGate() {
         final double bar = barMeters();
         overlay.setVisible(isAnyLayerOn());
+        obstacles.update(isLayerOn(LAYER_OBSTACLES), bar, viewBounds());
 
         airfieldsHidden = airfieldBarM > 0 && bar > airfieldBarM * 1.02;
         airspaceHidden = airspaceBarM > 0 && bar > airspaceBarM * 1.02;
@@ -634,6 +702,7 @@ public class ZoneManager {
     private void rewriteOverlay() {
         final List<ZoneOverlay.Drawn> drawn = new ArrayList<>();
         drawn.addAll(MetarFeatures.drawn(metars));
+        drawn.addAll(PointFeatures.sites(sites));
         final boolean solid = !volumesGated;
         final boolean in3d = airspace3d;
         final List<Airspace> shelves = airspaces; // one snapshot: the field is volatile
@@ -752,8 +821,31 @@ public class ZoneManager {
         return metars;
     }
 
+    /** National and small, so it is loaded whole: once per run, and again when a week old. */
+    private void loadSitesOnWorker() {
+        if (!isLayerOn(LAYER_SITES) || (!sites.isEmpty() && !EnairePointFeed.sitesStale(dataDir())))
+            return;
+        if (System.currentTimeMillis() < sitesRetryMs)
+            return;
+        try {
+            sites = Collections.unmodifiableList(EnairePointFeed.sites(dataDir()));
+            sitesMissing = false;
+            Log.d(TAG, "ENAIRE: " + sites.size() + " heliports and free-flight sites");
+        } catch (Exception e) {
+            sitesMissing = true;
+            Log.d(TAG, "ENAIRE sites not available: " + e);
+        }
+        // a stale copy kept because the network failed must not be asked again on every pan
+        if (sitesMissing || EnairePointFeed.sitesStale(dataDir()))
+            sitesRetryMs = System.currentTimeMillis() + 5 * 60 * 1000L;
+    }
+
+    private volatile long sitesRetryMs;
+
     private void maybeFetchAirspace() {
-        if (!isLayerOn(LAYER_AIRSPACE) && !isLayerOn(LAYER_SUA) && !isLayerOn(LAYER_NOTAMS))
+        final boolean zones = isLayerOn(LAYER_AIRSPACE) || isLayerOn(LAYER_SUA)
+                || isLayerOn(LAYER_NOTAMS);
+        if (!zones && !isLayerOn(LAYER_SITES))
             return;
         final GeoBounds b = viewBounds();
         if (b == null || Double.isNaN(b.getNorth()) || Double.isNaN(b.getSouth()))
@@ -767,7 +859,9 @@ public class ZoneManager {
         worker.execute(new Runnable() {
             @Override
             public void run() {
-                loadTilesOnWorker(south, west, north, east);
+                loadSitesOnWorker();
+                if (zones)
+                    loadTilesOnWorker(south, west, north, east);
                 rewriteOverlay();
                 post();
             }

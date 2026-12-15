@@ -48,7 +48,7 @@ public final class EnaireNotamFeed {
 
     public static boolean stale(File dir) {
         final File f = new File(dir, FILE);
-        return !f.isFile() || System.currentTimeMillis() - f.lastModified() >= MAX_AGE_MS;
+        return !Http.stored(f) || System.currentTimeMillis() - f.lastModified() >= MAX_AGE_MS;
     }
 
     /**
@@ -83,7 +83,7 @@ public final class EnaireNotamFeed {
                 Http.replace(gz, f);
                 return out;
             } catch (IOException e) {
-                if (!f.isFile())
+                if (!Http.stored(f))
                     throw e;
             } finally {
                 if (raw.isFile() && !raw.delete())
@@ -92,7 +92,7 @@ public final class EnaireNotamFeed {
                     gz.deleteOnExit();
             }
         }
-        if (!f.isFile())
+        if (!Http.stored(f))
             throw new IOException("not downloaded");
         try (InputStream in = new GZIPInputStream(new FileInputStream(f), 16384)) {
             return parse(in, System.currentTimeMillis());

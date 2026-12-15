@@ -179,6 +179,9 @@ public class ZoneOverlay {
                                 final String shelf = string(a, "airspace_id");
                                 if (shelf != null)
                                     item.setMetaString("airspace_id", shelf);
+                                final String point = string(a, "punto_id");
+                                if (point != null)
+                                    item.setMetaString("punto_id", point);
                                 final String place = string(a, "place");
                                 if (place != null && !place.isEmpty())
                                     label = place;
@@ -216,7 +219,9 @@ public class ZoneOverlay {
                                 final String icao = m.getMetaString("metar_icao", null);
                                 // A zone is its volume, its footprint and its label: one row.
                                 final String zone = m.getMetaString("airspace_id", null);
+                                final String point = m.getMetaString("punto_id", null);
                                 final String key = icao != null ? "m:" + icao
+                                        : point != null ? "p:" + point
                                         : zone != null ? "a:" + zone
                                                 : "f:" + m.getMetaLong("featureid", -1);
                                 if (seen.add(key))
