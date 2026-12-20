@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">AeroZona</string>
+    <string name="app_desc">Zonas UAS, NOTAM, espacio aéreo, obstáculos, METAR y tiempo de AEMET en España para planificar vuelos con dron.</string>
+    <string name="panel_version">versión %1$s</string>
+    <string name="atras">Atrás</string>
+    <string name="cabecera_detalle">Qué hay en el punto de medida</string>
+    <string name="aviso">Solo informativo. Antes de volar, confirme las zonas en ENAIRE Drones y los NOTAM en Ícaro. La responsabilidad del vuelo es del piloto.</string>
+    <string name="sin_navegador">No hay ningún navegador para abrir el enlace.</string>
+    <string name="si">SÍ</string>
+    <string name="no">NO</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="desplegar" translatable="false">▾</string>
+    <string name="plegar" translatable="false">▴</string>
+
+    <!-- Inicio -->
+    <string name="ajustes">Ajustes</string>
+    <string name="plan">Plan de vuelo UAS</string>
+    <string name="meteo">Meteo</string>
+    <string name="capas">Capas</string>
+    <string name="todas">Todas</string>
+    <string name="ninguna">Ninguna</string>
+    <string name="siempre">siempre</string>
+    <string name="hasta_escala">≤ %1$d %2$s</string>
+    <string name="escala_de">%1$s: se ven con la escala del mapa en</string>
+    <string name="mostrar_en">Mostrar en: %1$s</string>
+    <string name="volumen_3d">3D (de cerca)</string>
+    <string name="nombres">Nombres en el mapa</string>
+    <string name="filtro_de">%1$s: %2$s</string>
+    <string name="filtro_titulo">%1$s: %2$s que se ven</string>
+    <string name="filtro_todo">todo (%1$d)</string>
+    <string name="filtro_parte">%1$d de %2$d tipos</string>
+    <string name="filtro_vacio">Aún no hay nada cargado. Acerque el mapa a una zona con datos y vuelva a abrir esta ventana.</string>
+
+    <!-- Filtro por misión -->
+    <string name="mision">Filtro por misión</string>
+    <string name="mision_activado">Activado</string>
+    <string name="mision_interior">Vuelo en interior (oculta todas las zonas)</string>
+    <string name="mision_no_easa">Operación no EASA (policía, emergencias, defensa…)</string>
+    <string name="mision_titular">Titular de la infraestructura</string>
+    <string name="mision_permiso">Con permiso del titular del edificio</string>
+    <string name="mision_categoria">Categoría: %1$s</string>
+    <string name="mision_que_hace">Qué hace</string>
+    <string name="mision_explicacion">El filtro solo oculta las zonas que no pueden afectar al vuelo: todas, si vuela en interior, o las que empiezan por encima de la altura de vuelo del plan. Las zonas de aeródromo no se ocultan nunca por la altura, porque ENAIRE puede medirlas desde el punto de referencia del aeródromo.\n\nCon la categoría A3, las zonas urbanas se pintan en rojo como no permitidas, salvo que la operación sea no EASA.\n\nLas casillas de contexto (no EASA, titular de la infraestructura, permiso del titular del edificio) no ocultan nada: solo cambian la lista «Para esta misión» de la ficha de cada zona.\n\nEl filtro se guarda y sigue activado al reiniciar ATAK. El estado de la capa dice cuántas zonas oculta.</string>
+
+    <!-- Ficha y geocercas -->
+    <string name="geocerca">Geocerca</string>
+    <string name="geocerca_titulo">Geocerca de «%1$s»</string>
+    <string name="geocerca_explicacion">La geocerca es una copia de la zona tal como está ahora. Solo avisa en este teléfono, con un margen de unos metros por la precisión del GPS, y no frena ni desvía el dron. No tiene altura: avisa a cualquier altitud. Si ENAIRE cambia la zona, la copia no cambia; en Ajustes verá si sigue vigente.\n\n«No salir» avisa al salir; ATAK le preguntará a quién vigila. «No entrar» avisa a todos al entrar.</string>
+    <string name="geocerca_huecos">\n\nEsta zona tiene huecos y la geocerca no los copia: también avisará dentro de ellos. Por eso solo se ofrece «no entrar».</string>
+    <string name="geocerca_salir">No salir</string>
+    <string name="geocerca_entrar">No entrar</string>
+    <string name="geocerca_creada">Geocerca creada.</string>
+    <string name="geocerca_fallo">No se ha podido crear la geocerca: %1$s.</string>
+    <string name="geocerca_sin_zona">La zona ya no está cargada. Vuelva a tocarla en el mapa.</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_medir">Medir desde</string>
+    <string name="ajustes_medir_posicion">Mi ubicación</string>
+    <string name="ajustes_medir_centro">El centro del mapa</string>
+    <string name="ajustes_leyenda">Leyenda del mapa</string>
+    <string name="ajustes_leyenda_vacia">No hay ninguna capa encendida.</string>
+    <string name="ajustes_geocercas">Geocercas</string>
+    <string name="ajustes_geocercas_vacio">No hay ninguna geocerca de AeroZona. Para crear una, toque una zona en el mapa y pulse «Geocerca» en su ficha, o use «Punto de despegue → Geocerca no salir» en el plan de vuelo.</string>
+    <string name="ajustes_geocerca_borrar">Borrar</string>
+    <string name="ajustes_geocerca_seguro">¿Borrar la geocerca «%1$s»? ATAK dejará de vigilarla y la forma desaparecerá del mapa.</string>
+    <string name="ajustes_datos">Actualizaciones</string>
+    <string name="reintentar">Volver a intentar las descargas</string>
+
+    <!-- Meteo -->
+    <string name="meteo_titulo">Meteo AEMET</string>
+    <string name="meteo_actualizar">Actualizar</string>
+    <string name="meteo_guia">Cómo conseguir la clave</string>
+    <string name="meteo_cargando">Consultando a AEMET…</string>
+    <string name="meteo_sin_clave">Para ver el tiempo de AEMET hace falta una clave de AEMET OpenData. Es gratuita y personal: se pide con un correo electrónico en opendata.aemet.es y llega en unos minutos.\n\nEscríbala en Preferencias de ATAK → Preferencias de herramientas → AeroZona. El botón de abajo abre una guía paso a paso.\n\nEl resto de AeroZona funciona sin ella.</string>
+
+    <!-- Plan de vuelo -->
+    <string name="plan_a_capas">← Volver a las capas</string>
+    <string name="plan_terreno">Terreno</string>
+    <string name="plan_ajustes">Ajustes del plan</string>
+    <string name="plan_despegue">Punto de despegue</string>
+    <string name="plan_aqui">Mi posición</string>
+    <string name="plan_tocar">Tocar en el mapa</string>
+    <string name="plan_dibujar">Dibujar la zona a cubrir</string>
+    <string name="plan_quitar_dibujo">Volver al círculo</string>
+    <string name="plan_geocerca">Geocerca «no salir»</string>
+    <string name="plan_borrar">Borrar la zona</string>
+    <string name="plan_toca">Toque el punto de despegue. Atrás para cancelar.</string>
+    <string name="plan_sin_despegue">Sin despegue: no se sabe.</string>
+    <string name="plan_sin_posicion">ATAK no tiene su posición. Elija el despegue en el mapa.</string>
+    <string name="plan_falta_despegue">Elija antes el punto de despegue.</string>
+    <string name="plan_terreno_sin_despegue">Elija antes el punto de despegue: sin él no hay terreno que pintar.</string>
+    <string name="plan_circulo">Área: círculo de %1$s de radio alrededor del despegue.</string>
+    <string name="plan_es_poligono">Área: la zona dibujada, de %1$s km². Manda sobre el círculo.</string>
+    <string name="plan_altura_boton">Altura: %1$s</string>
+    <string name="plan_radio_boton">Radio: %1$s</string>
+    <string name="plan_radio">Radio del círculo</string>
+    <string name="plan_altura">Altura sobre el terreno</string>
+    <string name="plan_otra">Otra…</string>
+    <string name="plan_altura_metros">Altura en metros sobre el terreno</string>
+    <string name="plan_suelo">Cota del suelo en el despegue</string>
+    <string name="plan_techo">Techo</string>
+    <string name="plan_asignado">Techo asignado</string>
+    <string name="plan_calcular">Calcular techo</string>
+    <string name="plan_techo_pies">Techo asignado, en pies AMSL</string>
+    <string name="plan_a_solicitar">Techo a solicitar</string>
+    <string name="plan_fuera_de_rango">Escriba un número entre %1$d y %2$d.</string>
+    <string name="plan_leyenda">Rojo: terreno por encima del que permite el techo. Azul: terreno por debajo. Sin color: no hay dato. No cuenta edificios, árboles ni tendidos.</string>
+    <string name="plan_tramites">ENAIRE / AESA</string>
+    <string name="plan_tramites_nota">Se abren en el navegador. AeroZona no tramita nada.</string>
+    <string name="plan_resumen">Resumen de la operación</string>
+    <string name="plan_resumen_aviso">\n\nEste resumen no autoriza nada: es una ayuda para preparar la solicitud.</string>
+    <string name="plan_copiar">Copiar</string>
+    <string name="plan_copiado">Resumen copiado.</string>
+    <string name="enlace_drones" translatable="false">ENAIRE Drones</string>
+    <string name="enlace_planea" translatable="false">ENAIRE Planea</string>
+    <string name="enlace_aesa" translatable="false">AESA</string>
+
+    <!-- Preferencias de herramientas -->
+    <string name="pref_titulo">AeroZona</string>
+    <string name="pref_resumen">Clave de AEMET y documentación</string>
+    <string name="pref_clave">Clave de AEMET OpenData</string>
+    <string name="pref_clave_resumen">Personal y gratuita. Solo se envía a opendata.aemet.es.</string>
+    <string name="pref_guia">Cómo conseguir la clave de AEMET</string>
+    <string name="pref_guia_resumen">Guía paso a paso (PDF)</string>
+    <string name="pref_manual">Manual de AeroZona</string>
+    <string name="pref_manual_resumen">Documentación del plugin (PDF)</string>
+</resources>

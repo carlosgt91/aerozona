@@ -1,0 +1,31 @@
+# Compilación
+build/
+.gradle/
+.takdev/
+.kotlin/
+*.apk
+*.aab
+*.ap_
+
+# Configuración de cada equipo
+local.properties
+gradle.properties
+.idea/
+*.iml
+.claude/
+CLAUDE.md
+
+# Nunca: SDK de TAK, firmas y credenciales
+main.jar
+atak.apk
+atak-gradle-takdev.jar
+atak-javadoc.jar
+android_keystore
+*.keystore
+*.jks
+*.p12
+.env
+
+# El manual lo genera typst al compilar (gradle/typst.gradle)
+app/src/main/assets/usermanual.pdf
+reports/

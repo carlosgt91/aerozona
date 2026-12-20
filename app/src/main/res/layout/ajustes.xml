@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <Button
+        android:id="@+id/pliegue_medir"
+        style="@style/Pliegue"
+        android:text="@string/ajustes_medir" />
+
+    <RadioGroup
+        android:id="@+id/medir"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:saveEnabled="false"
+        android:visibility="gone">
+
+        <RadioButton
+            android:id="@+id/medir_posicion"
+            style="@style/Casilla"
+            android:text="@string/ajustes_medir_posicion" />
+
+        <RadioButton
+            android:id="@+id/medir_centro"
+            style="@style/Casilla"
+            android:text="@string/ajustes_medir_centro" />
+    </RadioGroup>
+
+    <Button
+        android:id="@+id/pliegue_leyenda"
+        style="@style/Pliegue"
+        android:text="@string/ajustes_leyenda" />
+
+    <LinearLayout
+        android:id="@+id/leyenda"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/pliegue_geocercas"
+        style="@style/Pliegue"
+        android:text="@string/ajustes_geocercas" />
+
+    <LinearLayout
+        android:id="@+id/geocercas"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/pliegue_datos"
+        style="@style/Pliegue"
+        android:text="@string/ajustes_datos" />
+
+    <LinearLayout
+        android:id="@+id/datos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/datos_texto"
+            style="@style/Dato" />
+
+        <Button
+            android:id="@+id/reintentar"
+            style="@style/Boton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/reintentar" />
+    </LinearLayout>
+
+</LinearLayout>

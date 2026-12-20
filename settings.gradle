@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+// Fijo: sin esto, Gradle usaría el nombre de la carpeta.
+rootProject.name = 'AeroZona'
+
+include ':app'

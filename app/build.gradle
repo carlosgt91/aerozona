@@ -1,0 +1,154 @@
+// Parte de la plantilla oficial del SDK de ATAK-CIV (samples/plugintemplate).
+
+buildscript {
+
+    ext.PLUGIN_VERSION = "2.0.1"
+    ext.ATAK_VERSION = "5.9.0"
+
+    // versionCode a partir de las versiones y no de git, porque tak.gov compila sin el
+    // repositorio (con git, el SDK daría 1). Mismo esquema que las 1.x, con la versión de ATAK
+    // dentro para que cada destino tenga el suyo: 2.0.0 en ATAK 5.9.0 es 20000 * 10000 + 5090
+    // = 200005090, por encima de la 1.4.0 (104005090).
+    ext.PLUGIN_VERSION_CODE = { ->
+        def p = (PLUGIN_VERSION.tokenize('.') + ['0', '0']).collect { it as int }
+        def a = (ATAK_VERSION.tokenize('.').takeWhile { it.isInteger() } + ['0', '0']).collect { it as int }
+        if (p[1] > 99 || p[2] > 99 || a[0] > 9 || a[1] > 99 || a[2] > 9 || p[0] > 20)
+            throw new GradleException("Versión fuera de rango: $PLUGIN_VERSION / $ATAK_VERSION")
+        return (p[0] * 10000 + p[1] * 100 + p[2]) * 10000 + a[0] * 1000 + a[1] * 10 + a[2]
+    }()
+
+    // Se lee de -Pnombre=valor o de local.properties.
+    def ajuste = { nombre, porDefecto ->
+        if (project.hasProperty(nombre))
+            return project.property(nombre)
+        def propiedades = new Properties()
+        def fichero = rootProject.file('local.properties')
+        if (fichero.isFile())
+            fichero.withReader { propiedades.load(it) }
+        return propiedades.getProperty(nombre, porDefecto)
+    }
+
+    // Con takrepo.url, el complemento de Gradle de TAK se baja del repositorio de tak.gov;
+    // sin ella, se usa el que trae el SDK. El propio complemento lee estas propiedades ext.
+    ext.isDevKitEnabled = { -> ajuste('takrepo.url', null) != null }
+    ext.takrepoUrl = ajuste('takrepo.url', 'https://localhost/')
+    ext.takrepoUser = ajuste('takrepo.user', 'invalid')
+    ext.takrepoPassword = ajuste('takrepo.password', 'invalid')
+
+    repositories {
+        google()
+        mavenCentral()
+        if (isDevKitEnabled()) {
+            maven {
+                url = takrepoUrl
+                credentials {
+                    username = takrepoUser
+                    password = takrepoPassword
+                }
+            }
+        }
+    }
+    dependencies {
+        if (isDevKitEnabled())
+            classpath "com.atakmap.gradle:atak-gradle-takdev:3.+"
+        else
+            classpath files(ajuste('takdev.plugin', "${rootDir}/../../atak-gradle-takdev.jar"))
+    }
+}
+
+plugins {
+    id("com.android.application")
+}
+apply plugin: "atak-takdev-plugin"
+// Manual: tak.gov lo compila con typst (ATAK_CI=1) desde docs/user_manual.
+apply from: "../gradle/typst.gradle"
+
+repositories {
+    google()
+    mavenCentral()
+}
+
+android {
+    namespace 'com.carlosgt.atak.aerozona.plugin'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.carlosgt.atak.aerozona.plugin'
+        minSdkVersion 21
+        targetSdkVersion 34
+        versionName "${PLUGIN_VERSION} - [${ATAK_VERSION}]"
+        resValue "string", "version_plugin", PLUGIN_VERSION
+    }
+    // Fuera del bloque, como lo comprueba el envío a tak.gov.
+    defaultConfig.versionCode = PLUGIN_VERSION_CODE
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // Sin esto falla la comprobación de firma de TAK y el plugin no carga.
+    bundle {
+        storeArchive {
+            enable = false
+        }
+    }
+
+    // ATAK necesita las bibliotecas nativas extraídas del APK.
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    // Firma de desarrollo pública del SDK. La de producción la pone tak.gov.
+    signingConfigs {
+        ['debug', 'release'].each { nombre ->
+            maybeCreate(nombre).with {
+                storeFile file("${buildDir}/android_keystore")
+                storePassword "tnttnt"
+                keyAlias "wintec_mapping"
+                keyPassword "tnttnt"
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            matchingFallbacks = ['sdk']
+        }
+        release {
+            minifyEnabled true
+            proguardFiles 'proguard-gradle.txt', 'proguard-gradle-repackage.txt'
+            signingConfig signingConfigs.release
+            matchingFallbacks = ['odk']
+        }
+    }
+
+    flavorDimensions "application"
+    productFlavors {
+        civ {
+            getIsDefault().set(true)
+            dimension "application"
+            manifestPlaceholders = [atakApiVersion: "com.atakmap.app@${ATAK_VERSION}.CIV"]
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+base {
+    archivesName = "ATAK-Plugin-${rootProject.name}-${PLUGIN_VERSION}-${ATAK_VERSION}"
+}

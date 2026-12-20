@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/resultado"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#33FFFFFF"
+        android:padding="10dp"
+        android:textColor="@android:color/white"
+        android:textIsSelectable="true"
+        android:textSize="15sp" />
+
+    <Button
+        android:id="@+id/a_capas"
+        style="@style/Enlace"
+        android:text="@string/plan_a_capas" />
+
+    <LinearLayout style="@style/Fila">
+
+        <Button
+            android:id="@+id/terreno"
+            style="@style/BotonFila"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/pliegue_plan"
+            style="@style/BotonFila"
+            android:text="@string/plan_ajustes" />
+
+        <Button
+            android:id="@+id/despegue"
+            style="@style/BotonFila"
+            android:text="@string/plan_despegue" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/ajustes_plan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout style="@style/Fila">
+
+            <Button
+                android:id="@+id/altura"
+                style="@style/BotonFila" />
+
+            <Button
+                android:id="@+id/radio"
+                style="@style/BotonFila" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/area"
+            style="@style/Nota" />
+
+        <TextView
+            style="@style/Nota"
+            android:text="@string/plan_leyenda" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/Seccion"
+        android:text="@string/plan_suelo" />
+
+    <TextView
+        android:id="@+id/cota_despegue"
+        style="@style/Dato" />
+
+    <TextView
+        style="@style/Seccion"
+        android:text="@string/plan_techo" />
+
+    <LinearLayout style="@style/Fila">
+
+        <Button
+            android:id="@+id/asignado"
+            style="@style/BotonFila"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/calcular"
+            style="@style/BotonFila"
+            android:textAllCaps="false" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/pasos_titulo"
+        style="@style/Seccion"
+        android:text="@string/plan_a_solicitar" />
+
+    <TextView
+        android:id="@+id/pasos"
+        style="@style/Dato"
+        android:textIsSelectable="true" />
+
+    <LinearLayout
+        style="@style/Fila"
+        android:paddingTop="8dp">
+
+        <Button
+            android:id="@+id/tramites"
+            style="@style/BotonFila"
+            android:text="@string/plan_tramites" />
+
+        <Button
+            android:id="@+id/resumen"
+            style="@style/BotonFila"
+            android:text="@string/plan_resumen" />
+    </LinearLayout>
+
+</LinearLayout>

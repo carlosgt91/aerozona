@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="@android:color/white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/version"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="8dp"
+            android:paddingEnd="0dp"
+            android:textColor="#B0B0B0"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/atras"
+            style="@style/Boton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/atras"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Siempre a la vista y en tres líneas como mucho: en qué zonas está el punto de medida.
+         Al tocarla, el detalle. -->
+    <TextView
+        android:id="@+id/cabecera"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#33FFFFFF"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:paddingStart="8dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp"
+        android:textColor="@android:color/white"
+        android:textSize="13sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/inicio"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout style="@style/Fila">
+
+                    <Button
+                        android:id="@+id/abrir_ajustes"
+                        style="@style/BotonFila"
+                        android:text="@string/ajustes" />
+
+                    <Button
+                        android:id="@+id/abrir_plan"
+                        style="@style/BotonFila"
+                        android:text="@string/plan" />
+
+                    <Button
+                        android:id="@+id/abrir_meteo"
+                        style="@style/BotonFila"
+                        android:text="@string/meteo" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Seccion"
+                    android:text="@string/capas" />
+
+                <LinearLayout style="@style/Fila">
+
+                    <Button
+                        android:id="@+id/todas"
+                        style="@style/BotonFila"
+                        android:text="@string/todas" />
+
+                    <Button
+                        android:id="@+id/ninguna"
+                        style="@style/BotonFila"
+                        android:text="@string/ninguna" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/lista"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    style="@style/Nota"
+                    android:paddingTop="8dp"
+                    android:text="@string/aviso" />
+            </LinearLayout>
+        </ScrollView>
+
+        <ScrollView
+            android:id="@+id/plan"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <include layout="@layout/plan" />
+        </ScrollView>
+
+        <ScrollView
+            android:id="@+id/ajustes"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <include layout="@layout/ajustes" />
+        </ScrollView>
+
+        <ScrollView
+            android:id="@+id/meteo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Seccion"
+                    android:text="@string/meteo_titulo" />
+
+                <TextView
+                    android:id="@+id/meteo_texto"
+                    style="@style/Dato"
+                    android:paddingTop="6dp"
+                    android:textIsSelectable="true" />
+
+                <LinearLayout style="@style/Fila">
+
+                    <Button
+                        android:id="@+id/meteo_actualizar"
+                        style="@style/BotonFila"
+                        android:text="@string/meteo_actualizar" />
+
+                    <Button
+                        android:id="@+id/meteo_guia"
+                        style="@style/BotonFila"
+                        android:text="@string/meteo_guia" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <ScrollView
+            android:id="@+id/ficha"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/ficha_titulo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="8dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/ficha_tipo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingBottom="8dp"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/ficha_texto"
+                    style="@style/Dato"
+                    android:autoLink="web"
+                    android:textIsSelectable="true" />
+
+                <LinearLayout style="@style/Fila">
+
+                    <Button
+                        android:id="@+id/ficha_atras"
+                        style="@style/BotonFila"
+                        android:text="@string/atras" />
+
+                    <Button
+                        android:id="@+id/ficha_geocerca"
+                        style="@style/BotonFila"
+                        android:text="@string/geocerca" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+
+</LinearLayout>

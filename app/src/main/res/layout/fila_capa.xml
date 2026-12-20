@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="4dp">
+
+    <LinearLayout style="@style/Fila">
+
+        <!-- El conmutador es texto: nombre y SÍ (verde) o NO (rojo). -->
+        <Button
+            android:id="@+id/conmutador"
+            style="@style/Boton"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start|center_vertical"
+            android:minHeight="56dp"
+            android:textAllCaps="false"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/desplegar"
+            style="@style/Boton"
+            android:layout_width="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:text="@string/desplegar"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/estado"
+        style="@style/Nota"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp" />
+
+    <LinearLayout
+        android:id="@+id/opciones"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="0dp"
+        android:visibility="gone" />
+
+</LinearLayout>
